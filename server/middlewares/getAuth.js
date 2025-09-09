@@ -21,7 +21,6 @@ const getAuth = (req, res, next) => {
         console.log(err)
         return res.status(401).json("Please authenticate using a valid token")
     }
-    jwt.verify(token, )
 }
 
 module.exports = getAuth
