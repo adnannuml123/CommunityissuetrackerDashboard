@@ -15,7 +15,7 @@ router.get("/getAllUsers", getAuth, async (req, res) => {
         if (req.user.role != 1) return res.status(401).json("Not Authorized to Access")
 
         // Find all Users
-        const users = await User.find({ role: 3 })
+        const users = await User.find({ role: 3 }).sort({ createdAt: -1 })
 
         // Returning response to the client
         return res.status(200).json(users)        
@@ -33,7 +33,7 @@ router.get("/getAllAdmins", getAuth, async (req, res) => {
         if (req.user.role != 1) return res.status(401).json("Not Authorized to Access")
 
         // Find all Users
-        const users = await User.find({ role: 2 })
+        const users = await User.find({ role: 2 }).sort({ createdAt: -1 })
         
         // Returning response to the client
         return res.status(200).json(users)    

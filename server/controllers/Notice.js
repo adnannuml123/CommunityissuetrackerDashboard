@@ -14,7 +14,7 @@ router.get("/getAllActive", getAuth, async (req, res) => {
         if (req.user.role != 3) return res.status(401).json("Not authorized to access")
 
         // Find all active
-        const notices = await Notice.find({ isActive: 1 }).sort({ created: -1 })
+        const notices = await Notice.find({ isActive: 1 }).sort({ createdAt: -1 })
 
         // Return response to the client
         return res.status(200).json(notices)
