@@ -176,6 +176,9 @@ router.put("/delete/:id", getAuth, async (req, res) => {
         // Find report and update
         const report = await Report.findByIdAndUpdate(id, { $set: deletedReport }, { $new: true })
 
+        // If report not found
+        if (!report) return res.status(404).json("Report not found")
+
         // Returning response to the client
         return res.status(200).json("Report deleted successfully !!")
 
