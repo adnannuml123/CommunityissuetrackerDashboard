@@ -16,7 +16,7 @@
 @font-face { font-family: 'Jost'; src: url('./assets/fonts/Jost/Jost-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; }
 @font-face { font-family: 'Jost'; src: url('./assets/fonts/Jost/Jost-BlackItalic.ttf') format('truetype'); font-weight: 900; font-style: italic; }
 
-* { box-sizing: border-box; font-family: 'Bebas-Neue', sans-serif; }
+* { box-sizing: border-box; font-family: 'Jost', sans-serif; }
 .dashboard * { font-family: 'Jost', sans-serif; }
 
 /* Custom Scrollbar Styles */
