@@ -2,7 +2,7 @@ import React from 'react'
 
 const Stat = ({ heading, count }) => {
     return (
-        <div className='flex flex-col items-center justify-center gap-3 text-white'>
+        <div className='flex flex-col items-center justify-center gap-3 text-white px-5'>
             <h5 className='text-lg'>{ heading }</h5>
             <h4 className='text-2xl font-medium'>{ count }</h4>
         </div>
@@ -17,18 +17,18 @@ const Divider = () => {
 
 const Statistics = () => {
     return (
-        <section className='flex items-stretch justify-between gap-8'>
+        <section className='w-full flex items-stretch justify-between gap-8'>
             <div className='bg-linear-to-r from-secondary-600 to-secondary-700 p-10 rounded-[50px]'>
                 <h3 className='text-xl text-white'>Total Reports</h3>
                 <h2 className='text-4xl text-white font-semibold mt-3'>10K</h2>
-                <div className='flex items-stretch justify-between gap-10 mt-10'>
+                <div className='flex items-stretch justify-between gap-8 mt-10'>
                     <Stat heading={ "WASA" } count={ "2.5K" } />
                     <Divider />
-                    <Stat heading={ "WASA" } count={ "2.5K" } />
+                    <Stat heading={ "IESCO" } count={ "1.5K" } />
                     <Divider />
-                    <Stat heading={ "WASA" } count={ "2.5K" } />
+                    <Stat heading={ "Muncipality" } count={ "5K" } />
                     <Divider />
-                    <Stat heading={ "WASA" } count={ "2.5K" } />
+                    <Stat heading={ "Other" } count={ "1K" } />
                 </div>
             </div>
             <div className='w-full bg-primary-500 p-10 rounded-[50px] '>

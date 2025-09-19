@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+import { IESCO, Muncipality, Other, WASA } from '../../../../assets/CustomIcons'
+import Button from '../../../components/admin/Button'
+
+
+const NavItem = ({ index, text, handler, currentItem }) => {
+
+    return (
+        <li
+            className={ `text-xl border-b-3 ${ index === currentItem ? 'text-primary-500 border-primary-500' : 'text-secondary-400 border-transparent' } hover:text-primary-500/70 pb-2 px-2 font-medium cursor-pointer duration-300` } 
+            onClick={ handler }
+        >
+            { text }
+        </li>
+    )
+}
+
+const ReportItem = ({ report }) => {
+    
+    return (
+        <div className='w-full flex items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
+            <div className='flex items-center justify-between gap-8'>
+                <span className='flex items-center justify-center h-[45px] w-[45px]'>
+                    { 
+                        report.category == "WASA" ? <WASA /> :
+                        report.category == "IESCO" ? <IESCO /> :
+                        report.category == "Municipality" ? <Muncipality /> :
+                        report.category == "Other" && <Other />
+                    }
+                </span>
+                <div>
+                    <h4 className='text-lg text-primary-500 font-medium'>{ report.title }</h4>
+                    <p className='text-sm text-secondary-400'>{ report.description }</p>
+                </div>
+            </div>
+            <h4 className='text-md text-primary-500 font-medium'>{ report.reporter.name }</h4>
+            <span className={ `text-sm px-3 ${ report.status == "Pending" && 'bg-yellow-400/20 text-yellow-400' } rounded-full` }>{ report.status }</span>
+            <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
+            <Button text={ "Forward" } />
+        </div>
+    )
+}
+
+const PendingReports = () => {
+
+    const [ item, setItem ] = useState(0)
+
+    const [ reports, setReports ] = useState([
+        { title: "Water supply disruption in Block A", description: "No water supply for the last 3 days in our area", category: "WASA", subCategory: "", priority: "High", status: "Pending", reporter: { name: "John Rick" } },
+        { title: "Street lights not working", description: "Main road street light have been off for a week", category: "IESCO", subCategory: "", priority: "Medium", status: "Pending", reporter: { name: "John Rick" } },
+        { title: "Power outage issue", description: "Frequent power cuts in our locality", category: "Municipality", subCategory: "", priority: "Low", status: "Pending", reporter: { name: "John Rick" } },
+        { title: "Water supply disruption in Block A", description: "No water supply for the last 3 days in our area", category: "Other", subCategory: "", priority: "Low", status: "Pending", reporter: { name: "John Rick" } },
+        { title: "Water supply disruption in Block A", description: "No water supply for the last 3 days in our area", category: "Other", subCategory: "", priority: "Low", status: "Pending", reporter: { name: "John Rick" } },
+    ])
+
+    const [ displayReports, setDisplayReports ] = useState(reports)
+
+    useEffect(() => {
+        if (item === 0) setDisplayReports(reports)
+        setDisplayReports(
+            reports.filter((r) => {
+                if (item === 1) return r.category === "WASA"
+                if (item === 2) return r.category === "IESCO"
+                if (item === 3) return r.category === "Municipality"
+                if (item === 4) return r.category === "Other"                
+                return true
+            })
+        )
+    }, [item])
+
+    return (    
+        <section className='w-full'>
+            <nav>
+                <ul className='flex items-center justify-start gap-5'>
+                    <NavItem index={0} text={ "Pending Reports" } handler={ () => setItem(0) } currentItem={ item } />
+                    <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
+                    <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />
+                    <NavItem index={3} text={ "Municipality" } handler={ () => setItem(3) } currentItem={ item } />
+                    <NavItem index={4} text={ "Other" } handler={ () => setItem(4) } currentItem={ item } />
+                </ul>
+            </nav>
+            <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
+                {
+                    displayReports.map(( report, index ) => (
+                        <ReportItem report={ report } key={ index } />
+                    ))
+                }
+            </div>
+        </section>
+    )
+}
+
+export default PendingReports
