@@ -18,7 +18,7 @@ const HeroSection = () => {
                     <a href="#download" className="bg-white text-indigo-600 font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition duration-300 shadow-lg">Get Started <FaArrowRight className="inline-block ml-2 w-5 h-5" /></a>
                 </div>
                 <div className="w-full md:w-1/2 md:self-end">
-                    <img src={ MobileMockup } className='w-[70%] md:w-1/2 h-full object-contain mx-auto md:-mb-40' />
+                    <img src={ MobileMockup } className='w-[70%] md:w-1/2 h-full object-contain mx-auto md:-mb-70' />
                 </div>
             </div>
         </section>
