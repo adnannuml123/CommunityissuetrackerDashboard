@@ -31,7 +31,7 @@ const Statistics = () => {
                     <Stat heading={ "Other" } count={ "1K" } />
                 </div>
             </div>
-            <div className='w-full max-w-[400px] bg-primary-500 p-10 rounded-[50px] '>
+            <div className='w-full max-w-[400px] sm:max-w-screen bg-primary-500 p-10 rounded-[50px] '>
                 <h3 className='text-xl text-white'>Pending Reports</h3>
                 <h2 className='text-4xl text-white font-semibold mt-3'>10K</h2>
             </div>
