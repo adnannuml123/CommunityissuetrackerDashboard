@@ -12,7 +12,7 @@ const ChartStick = ({ count, height, highlight, day }) => {
             >
                 { count }
             </div>
-            <h2 className="text-sm md:text-md text-secondary-400">{ day }</h2>
+            <h2 className="text-sm md:text-md lg:text-lg text-secondary-400">{ day }</h2>
         </div>
     )
 }
