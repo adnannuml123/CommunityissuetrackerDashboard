@@ -73,7 +73,7 @@ export const IESCO = () => {
     )
 }
 
-export const Muncipality = () => {
+export const Municipality = () => {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 41.44 45">
             <defs>
