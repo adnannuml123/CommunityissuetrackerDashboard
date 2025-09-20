@@ -3,6 +3,8 @@ import Header from '../../theme/layout/admin/Header'
 import Home from './Home'
 import { Route, Routes } from 'react-router-dom'
 import Users from './Users'
+import Reports from './Reports'
+import Settings from './Settings'
 
 const Dashboard = () => {
     return (
@@ -12,7 +14,9 @@ const Dashboard = () => {
                 <Header />
                 <Routes>
                     <Route index element={ <Home /> } />
-                    <Route path={ "/auth/dashboard/users" } element={ <Users /> } />
+                    <Route path={ "/users" } element={ <Users /> } />
+                    <Route path={ "/reports" } element={ <Reports /> } />
+                    <Route path={ "/settings" } element={ <Settings /> } />
                 </Routes>
             </div>
         </section>
