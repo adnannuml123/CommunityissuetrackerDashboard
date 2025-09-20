@@ -7,7 +7,7 @@ const NavItem = ({ index, text, handler, currentItem }) => {
 
     return (
         <li
-            className={ `text-xl border-b-3 ${ index === currentItem ? 'text-primary-500 border-primary-500' : 'text-secondary-400 border-transparent' } hover:text-primary-500/70 pb-2 px-2 font-medium cursor-pointer duration-300` } 
+            className={ `text-lg md:text-xl whitespace-nowrap border-b-3 ${ index === currentItem ? 'text-primary-500 border-primary-500' : 'text-secondary-400 border-transparent' } hover:text-primary-500/70 pb-2 px-2 font-medium cursor-pointer duration-300` } 
             onClick={ handler }
         >
             { text }
@@ -18,8 +18,8 @@ const NavItem = ({ index, text, handler, currentItem }) => {
 const ReportItem = ({ report }) => {
     
     return (
-        <div className='w-full flex items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
-            <div className='flex items-center justify-between gap-8'>
+        <div className='w-full flex flex-col md:flex-row gap-3 items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
+            <div className='flex flex-col 2xl:flex-row items-center md:items-start justify-between gap-8'>
                 <span className='flex items-center justify-center h-[45px] w-[45px]'>
                     { 
                         report.category == "WASA" ? <WASA /> :
@@ -36,7 +36,9 @@ const ReportItem = ({ report }) => {
             <h4 className='text-md text-primary-500 font-medium'>{ report.reporter.name }</h4>
             <span className={ `text-sm px-3 ${ report.status == "Pending" && 'bg-yellow-400/20 text-yellow-400' } rounded-full` }>{ report.status }</span>
             <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
-            <Button text={ "Forward" } />
+            <div className='self-end md:self-auto'>
+                <Button text={ "Forward" } />
+            </div>
         </div>
     )
 }
@@ -71,7 +73,7 @@ const PendingReports = () => {
     return (    
         <section className='w-full'>
             <nav>
-                <ul className='flex items-center justify-start gap-5'>
+                <ul className='flex items-center justify-start gap-2 overflow-scroll'>
                     <NavItem index={0} text={ "Pending Reports" } handler={ () => setItem(0) } currentItem={ item } />
                     <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
                     <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />

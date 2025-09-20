@@ -1,17 +1,18 @@
 import { Fragment, useState } from "react"
+import { Reports } from "../../../../assets/CustomIcons"
 
 const ChartStick = ({ count, height, highlight, day }) => {
     return (
         <div 
-            className="flex flex-col"
+            className="flex flex-col items-center justify-end gap-2"
             style={{ height: `${ height }%` }}
         >
             <div 
-                className={ `h-full flex items-center justify-center w-5 ${ highlight ? 'bg-linear-to-b from-secondary-600 to-secondary-700' : 'bg-secondary-400' } text-sm text-transparent hover:text-white rounded-full duration-300` }
+                className={ `h-full flex items-center justify-center w-2.5 md:w-5 ${ highlight ? 'bg-linear-to-b from-secondary-600 to-secondary-700' : 'bg-secondary-400' } text-sm text-transparent hover:text-white rounded-full duration-300` }
             >
                 { count }
             </div>
-            <h2 className="text-2xl text-secondary-400 mt-10">{ day }</h2>
+            <h2 className="text-sm md:text-md text-secondary-400">{ day }</h2>
         </div>
     )
 }
@@ -38,14 +39,26 @@ const ReportStatistics = () => {
     const maxCount = Math.max(...data.map(item => item.count))
 
     return (
-        <section className="w-full p-7 bg-linear-to-r from-secondary-200 to-secondary-200 rounded-[40px]">
+        <section className="w-full p-8 bg-linear-to-r from-secondary-200 to-secondary-200 rounded-[40px]">
             <h4 className='text-xl text-primary-500 mb-2 font-medium'>Report Statistics</h4>
             <div className={`flex items-end justify-between h-70`}>
                 {
                     data.map(( item, index ) => (
-                        <ChartStick count={ item.count } height={ (item.count / maxCount) * 100 } highlight={ item.count === maxCount } key={index}/>
+                        <ChartStick count={ item.count } day={ item.day } height={ (item.count / maxCount) * 100 } highlight={ item.count === maxCount } key={index}/>
                     ))
                 }                
+            </div>
+            <div className="h-0.5 w-full bg-secondary-400 my-5" />
+            <div className="flex items-start justify-between">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="h-[50px] w-[50px] bg-primary-500 rounded-full fill-white p-3"><Reports /></div>
+                    <div>
+                        <h4 className='text-xl text-primary-500'>Total Reports</h4>
+                        <p className="text-sm text-secondary-400">Past 14 Days</p>
+                    </div>
+                </div>
+                <h3 className="text-xl text-primary-500 font-medium">150</h3>
+
             </div>
         </section>
     )
