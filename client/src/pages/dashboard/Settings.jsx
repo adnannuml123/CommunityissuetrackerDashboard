@@ -4,11 +4,11 @@ import UpdateProfile from '../../theme/sections/admin/settings/UpdateProfile'
 
 const Settings = () => {
     return (
-        <section className='w-full flex flex-col md:flex-row items-start justify-between gap-5 md:gap-8'>
-            <div className='w-1/2 md:w-full'>
+        <section className='w-full flex flex-col xl:flex-row items-start justify-between gap-5 md:gap-8'>
+            <div className='w-full xl:w-[40%]'>
                 <ProfileCard />    
             </div>
-            <div className='w-1/2 md:w-full'>
+            <div className='w-full xl:w-[60%]'>
                 <UpdateProfile />
             </div>
         </section>
