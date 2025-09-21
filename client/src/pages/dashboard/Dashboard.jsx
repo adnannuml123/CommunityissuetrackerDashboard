@@ -10,7 +10,7 @@ const Dashboard = () => {
     return (
         <section className='h-[100vh] flex flex-col-reverse md:flex-row items-start justify-between bg-secondary-300'>
             <Sidebar />
-            <div className='flex flex-col items-start justify-start w-full p-5 md:p-8 h-full md:h-full gap-5 md:gap-8 overflow-scroll'>
+            <div className='flex flex-col items-start justify-start w-full p-5 md:p-8 h-[100dvh] gap-5 md:gap-8 overflow-scroll'>
                 <Header />
                 <Routes>
                     <Route index element={ <Home /> } />
