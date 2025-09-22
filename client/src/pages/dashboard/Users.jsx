@@ -129,13 +129,15 @@ const Users = () => {
         <Fragment>
             <Modal children={ children } />
             <section className='w-full'>
-                <nav className='w-full flex items-center justify-between'>
-                    <ul className='flex items-center justify-start gap-2 overflow-scroll'>
+                <nav className='w-full flex flex-col-reverse sm:flex-row items-center justify-between gap-4'>
+                    <ul className='flex items-center justify-start gap-2 overflow-scroll self-start sm:self-center'>
                         <NavItem index={0} text={ "All Users" } handler={ () => setRole(0) } currentRole={ role } />
                         <NavItem index={2} text={ "Admins" } handler={ () => setRole(2) } currentRole={ role } />
                         <NavItem index={3} text={ "Reporters" } handler={ () => setRole(3) } currentRole={ role } />
                     </ul>
-                    <Button text={ "Add Admin" } handler={ getAddModalHandler } />
+                    <div className='self-end sm:self-center'>
+                        <Button text={ "Add Admin" } handler={ getAddModalHandler } />
+                    </div>
                 </nav>
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
