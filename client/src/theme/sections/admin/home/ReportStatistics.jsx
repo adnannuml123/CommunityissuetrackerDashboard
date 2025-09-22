@@ -8,7 +8,7 @@ const ChartStick = ({ count, height, highlight, day }) => {
             style={{ height: `${ height }%` }}
         >
             <div 
-                className={ `h-full flex items-center justify-center w-2.5 md:w-5 ${ highlight ? 'bg-linear-to-b from-secondary-600 to-secondary-700' : 'bg-secondary-400' } text-sm text-transparent hover:text-white rounded-full duration-300` }
+                className={ `h-full flex items-center justify-center w-2.5 md:w-3.5 2xl:w-5 ${ highlight ? 'bg-linear-to-b from-secondary-600 to-secondary-700' : 'bg-secondary-400' } text-sm text-transparent hover:text-white hover:bg-primary-500 rounded-full duration-300` }
             >
                 { count }
             </div>
