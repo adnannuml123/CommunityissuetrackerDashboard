@@ -2,6 +2,10 @@ import { Fragment, useEffect, useState } from 'react'
 import { IESCO, WASA, Municipality, Other } from '../../assets/CustomIcons'
 import Button from '../../theme/components/admin/Button'
 import { getLastStatus } from '../../utils/helper'
+import Modal from '../../theme/components/admin/modal/Modal'
+import AssignTeam from '../../theme/models/report/AssignTeam'
+import ForwardReport from '../../theme/models/report/ForwardReport'
+import CompleteReport from '../../theme/models/report/CompleteReport'
 
 const NavItem = ({ index, text, handler, currentItem }) => {
 
@@ -15,7 +19,7 @@ const NavItem = ({ index, text, handler, currentItem }) => {
     )
 }
 
-const ReportItem = ({ report }) => {
+const ReportItem = ({ report, handler }) => {
     
     return (
         <div className='w-full flex flex-col md:flex-row gap-3 items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
@@ -37,10 +41,19 @@ const ReportItem = ({ report }) => {
             <h4 className='text-md text-primary-500 font-medium'>{ report.reporter.name }</h4>
             <p className='text-sm text-secondary-400'>{ getLastStatus(report.status)?.description ? getLastStatus(report.status).description : "N/A" }</p>
             <div className='flex items-center justify-end gap-5'>
-                <span className={ `text-sm px-3 ${ getLastStatus(report.status).statusType === "Pending" && 'bg-yellow-400/20 text-yellow-400' } rounded-full` }>{ getLastStatus(report.status).statusType }</span>
+                <span 
+                    className={ `text-sm px-3 ${ getLastStatus(report.status).statusType === "Pending" ? 'bg-yellow-400/20 text-yellow-400' : getLastStatus(report.status).statusType === "Forwarded" ? 'bg-blue-600/15 text-blue-600' : getLastStatus(report.status).statusType === "In-Progress" ? 'bg-zinc-400/20 text-zinc-500' : getLastStatus(report.status).statusType === "Resolved" && 'bg-green-500/15 text-green-500' } rounded-full` }
+                >
+                    { getLastStatus(report.status).statusType }
+                </span>
                 <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
                 <div className='self-end md:self-auto'>
-                    <Button text={ "Forward" } />
+                    
+                    {
+                        getLastStatus(report.status).statusType == "Pending" ? <Button text={ "Forward" } id={ report._id } handler={ handler.getForwardModalHandler } /> :
+                        getLastStatus(report.status).statusType == "Forwarded" ? <Button text={ "Assign" } id={ report._id } handler={ handler.getAssignModalHandler } /> :
+                        getLastStatus(report.status).statusType == "In-Progress" && <Button text={ "Complete" } id={ report._id } handler={ handler.getCompleteModalHandler } />
+                    }
                 </div>
             </div>
         </div>
@@ -53,56 +66,68 @@ const Reports = () => {
 
     const [ reports, setReports ] = useState([
         { 
+            _id: "8dshr3hff94tmaofd",
             title: "Water supply disruption in Block A", 
             description: "No water supply for the last 3 days in our area", 
             category: "WASA", 
             subCategory: "Leakage", 
             priority: "High", 
             status: [ 
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" },
+                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
+                { statusType: "In-Progress", description: "Issue is assigned to the local Team C" },
+                { statusType: "Resolved", description: "Issue has been resolved" },
             ], 
             reporter: { name: "John Rick" } 
         },
         { 
+            _id: "7w953mf0epffeafdsgasf",
             title: "Street lights not working", 
             description: "Main road street light have been off for a week",
             category: "IESCO",
             subCategory: "Street Lights",
             priority: "Medium",
             status: [
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" },
+                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
+                { statusType: "In-Progress", description: "Issue is assigned to the local Team C" },
             ],
             reporter: { name: "John Rick" } },
         {
+            _id: "523n62o602mfsfsagf",
             title: "Power outage issue",
             description: "Frequent power cuts in our locality",
             category: "Municipality",
             subCategory: "Electricity",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" },
+                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
             ],
             reporter: { name: "John Rick" } 
         },
         {
+            _id: "16ijtwe0fse9f0dsfsa",
             title: "Water supply disruption in Block A",
             description: "No water supply for the last 3 days in our area",
             category: "Other",
             subCategory: "Leakage",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" }
+                { statusType: "Pending" }
             ],
             reporter: { name: "John Rick" } 
         },
         { 
+            _id: "f8asf9a2412r251",
             title: "Water supply disruption in Block A",
             description: "No water supply for the last 3 days in our area",
             category: "Other",
             subCategory: "Leakage",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" }
+                { statusType: "Pending", description: "" },
+                { statusType: "Forwarded", description: "Report forwarded to the concerned department" }
             ],
             reporter: { name: "John Rick" }
         }
@@ -123,9 +148,31 @@ const Reports = () => {
         )
     }, [item])
 
+    const [ children, setChildren ] = useState(null)
+    
+    const getForwardModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<ForwardReport id={ id } cancelHandler={ cancelHandler } />)
+    }
+
+    const getAssignModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<AssignTeam id={ id } cancelHandler={ cancelHandler } />)
+    }
+    
+    const getCompleteModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<CompleteReport id={ id } cancelHandler={ cancelHandler } />)
+    }
+
+    const cancelHandler = (e) => {
+        e.preventDefault()
+        setChildren(null)
+    }
+
     return (    
         <Fragment>
-            
+            <Modal children={ children } />
             <section className='w-full'>
                 <nav>
                     <ul className='flex items-center justify-start gap-2 overflow-scroll'>
@@ -139,7 +186,7 @@ const Reports = () => {
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
                         displayReports.map(( report, index ) => (
-                            <ReportItem report={ report } key={ index } />
+                            <ReportItem report={ report } handler={{ getForwardModalHandler, getAssignModalHandler, getCompleteModalHandler }} key={ index } />
                         ))
                     }
                 </div>
