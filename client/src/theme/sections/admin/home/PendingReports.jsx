@@ -1,7 +1,10 @@
+import { Fragment } from 'react'
 import { useEffect, useState } from 'react'
 import { IESCO, Municipality, Other, WASA } from '../../../../assets/CustomIcons'
 import Button from '../../../components/admin/Button'
 import { getLastStatus } from '../../../../utils/helper'
+import ForwardReport from '../../../models/report/ForwardReport'
+import Modal from '../../../components/admin/modal/Modal'
 
 
 const NavItem = ({ index, text, handler, currentItem }) => {
@@ -16,7 +19,7 @@ const NavItem = ({ index, text, handler, currentItem }) => {
     )
 }
 
-const ReportItem = ({ report }) => {
+const ReportItem = ({ report, handler }) => {
     
     return (
         <div className='w-full flex flex-col md:flex-row gap-3 items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
@@ -36,12 +39,11 @@ const ReportItem = ({ report }) => {
                 </div>
             </div>
             <h4 className='text-md text-primary-500 font-medium'>{ report.reporter.name }</h4>
-            <p className='text-sm text-secondary-400'>{ getLastStatus(report.status)?.description ? getLastStatus(report.status).description : "N/A" }</p>
             <div className='flex items-center justify-end gap-5'>
                 <span className={ `text-sm px-3 ${ getLastStatus(report.status).statusType === "Pending" && 'bg-yellow-400/20 text-yellow-400' } rounded-full` }>{ getLastStatus(report.status).statusType }</span>
                 <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
                 <div className='self-end md:self-auto'>
-                    <Button text={ "Forward" } />
+                    <Button text={ "Forward" } id={ report._id } handler={ handler.getForwardModalHandler } />
                 </div>
             </div>
         </div>
@@ -54,56 +56,61 @@ const PendingReports = () => {
 
     const [ reports, setReports ] = useState([
         { 
+            _id: "8dshr3hff94tmaofd",
             title: "Water supply disruption in Block A", 
             description: "No water supply for the last 3 days in our area", 
             category: "WASA", 
             subCategory: "Leakage", 
             priority: "High", 
             status: [ 
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" }
             ], 
             reporter: { name: "John Rick" } 
         },
         { 
+            _id: "7w953mf0epffeafdsgasf",
             title: "Street lights not working", 
             description: "Main road street light have been off for a week",
             category: "IESCO",
             subCategory: "Street Lights",
             priority: "Medium",
             status: [
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" }
             ],
             reporter: { name: "John Rick" } },
         {
+            _id: "523n62o602mfsfsagf",
             title: "Power outage issue",
             description: "Frequent power cuts in our locality",
             category: "Municipality",
             subCategory: "Electricity",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" } 
+                { statusType: "Pending" }
             ],
             reporter: { name: "John Rick" } 
         },
         {
+            _id: "16ijtwe0fse9f0dsfsa",
             title: "Water supply disruption in Block A",
             description: "No water supply for the last 3 days in our area",
             category: "Other",
             subCategory: "Leakage",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" }
+                { statusType: "Pending" }
             ],
             reporter: { name: "John Rick" } 
         },
         { 
+            _id: "f8asf9a2412r251",
             title: "Water supply disruption in Block A",
             description: "No water supply for the last 3 days in our area",
             category: "Other",
             subCategory: "Leakage",
             priority: "Low",
             status: [ 
-                { statusType: "Pending", description: "" }
+                { statusType: "Pending" }
             ],
             reporter: { name: "John Rick" }
         }
@@ -124,25 +131,41 @@ const PendingReports = () => {
         )
     }, [item])
 
+    
+    const [ children, setChildren ] = useState(null)
+    
+    const getForwardModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<ForwardReport id={ id } cancelHandler={ cancelHandler } />)
+    }
+
+    const cancelHandler = (e) => {
+        e.preventDefault()
+        setChildren(null)
+    }
+
     return (    
-        <section className='w-full'>
-            <nav>
-                <ul className='flex items-center justify-start gap-2 overflow-scroll'>
-                    <NavItem index={0} text={ "Pending Reports" } handler={ () => setItem(0) } currentItem={ item } />
-                    <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
-                    <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />
-                    <NavItem index={3} text={ "Municipality" } handler={ () => setItem(3) } currentItem={ item } />
-                    <NavItem index={4} text={ "Other" } handler={ () => setItem(4) } currentItem={ item } />
-                </ul>
-            </nav>
-            <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
-                {
-                    displayReports.map(( report, index ) => (
-                        <ReportItem report={ report } key={ index } />
-                    ))
-                }
-            </div>
-        </section>
+        <Fragment>
+            <Modal children={ children } />
+            <section className='w-full'>
+                <nav>
+                    <ul className='flex items-center justify-start gap-2 overflow-scroll'>
+                        <NavItem index={0} text={ "Pending Reports" } handler={ () => setItem(0) } currentItem={ item } />
+                        <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
+                        <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />
+                        <NavItem index={3} text={ "Municipality" } handler={ () => setItem(3) } currentItem={ item } />
+                        <NavItem index={4} text={ "Other" } handler={ () => setItem(4) } currentItem={ item } />
+                    </ul>
+                </nav>
+                <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
+                    {
+                        displayReports.map(( report, index ) => (
+                            <ReportItem report={ report } handler={{ getForwardModalHandler }} key={ index } />
+                        ))
+                    }
+                </div>
+            </section>
+        </Fragment>
     )
 }
 
