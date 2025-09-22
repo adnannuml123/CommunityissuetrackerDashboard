@@ -43,8 +43,8 @@ const UserItem = ({ user, handler }) => {
                     }
                 </span>
                 <div className='flex items-center justify-end gap-3 self-end md:self-auto'>
-                    <Button text={ user.status === 0 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler }/>
-                    <Button text={ "Delete" } handler={ handler.getDeleteModalHandler } />
+                    <Button text={ user.status === 0 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler } id={ user._id }/>
+                    <Button text={ "Delete" } id={ user._id } handler={ handler.getDeleteModalHandler } />
                 </div>
             </div>
         </div>
@@ -57,6 +57,7 @@ const Users = () => {
 
     const [ users, setUsers ] = useState([
         { 
+            _id: "8dshr3hff94tmaofd",
             name: "John Rick 1",
             email: "johnrick1@gmail.com",
             phone: "+9234567890",
@@ -65,6 +66,7 @@ const Users = () => {
             role: 1
         },
         { 
+            _id: "7w953mf0epffeafdsgasf",
             name: "John Rick 2",
             email: "johnrick2@gmail.com",
             phone: "+9234567890",
@@ -73,6 +75,7 @@ const Users = () => {
             role: 2
         },
         { 
+            _id: "523n62o602mfsfsagf",
             name: "John Rick 3",
             email: "johnrick3@gmail.com",
             phone: "+9234567890",
@@ -81,6 +84,7 @@ const Users = () => {
             role: 2
         },
         { 
+            _id: "16ijtwe0fse9f0dsfsa",
             name: "John Rick 4",
             email: "johnrick4@gmail.com",
             phone: "+9234567890",
@@ -108,20 +112,23 @@ const Users = () => {
         setChildren(<AddUser cancelHandler={ cancelHandler } />)
     }
 
-    const getActiveModalHandler = () => {
-        setChildren(<ActiveUser cancelHandler={ cancelHandler } />)
+    const getActiveModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<ActiveUser id={ id } cancelHandler={ cancelHandler } />)
     }
     
-    const getInactiveModalHandler = () => {
-        setChildren(<InactiveUser cancelHandler={ cancelHandler } />)
+    const getInactiveModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<InactiveUser id={ id } cancelHandler={ cancelHandler } />)
     }
 
-    const getDeleteModalHandler = () => {
-        setChildren(<DeleteUser cancelHandler={ cancelHandler } />)
+    const getDeleteModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<DeleteUser id={ id } cancelHandler={ cancelHandler } />)
     }
 
     const cancelHandler = (e) => {
-        e.preventDefault()
+        if (e) e.preventDefault()
         setChildren(null)
     }
 

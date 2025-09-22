@@ -2,10 +2,10 @@ import { Fragment } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
 
-const ActiveUser = ({ cancelHandler }) => {
+const ActiveUser = ({ id, cancelHandler }) => {
 
     const activeHandler = async () => {
-        console.log("Call Active User API")
+        console.log("Call Active User API", id)
     }
 
     return (

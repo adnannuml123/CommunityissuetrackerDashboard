@@ -2,10 +2,10 @@ import { Fragment } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
 
-const DeleteUser = ({ cancelHandler }) => {
+const DeleteUser = ({ id, cancelHandler }) => {
 
     const deleteHandler = async () => {
-        console.log("Call Delete User API")
+        console.log("Call Delete User API", id)
     }
 
     return (
