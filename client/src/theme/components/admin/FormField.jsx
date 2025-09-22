@@ -1,8 +1,8 @@
 
-const FormField = ({ label, fieldType, type, name, id, value, error, options, handler }) => {
+const FormField = ({ label, fieldType, type, name, id, value, error, options, handler, isRequired }) => {
     return (
-        <div tabIndex={ "0" } className='w-full relative group border-2 border-zinc-300 p-3 rounded-lg duration-300 flex flex-col items-start justify-center focus-within:border-primary-500'>
-            <label htmlFor={ name } className='-translate-y-6 translate-x-0.5 -mb-5 text-sm font-medium text-zinc-500 bg-white px-[5px] duration-300 group-focus-within:text-primary-500' >{ label }</label>
+        <div tabIndex={ "0" } className='w-full relative group border-2 border-zinc-300 p-3 rounded-[13px] duration-300 flex flex-col items-start justify-start focus-within:border-primary-500'>
+            <label htmlFor={ name } className='-translate-y-[25px] translate-x-[1px] -mb-5 text-md whitespace-nowrap font-medium text-secondary-400 bg-white px-[5px] duration-300 group-focus-within:text-primary-500' >{ label } <span className="text-red-600">{ isRequired && `(*)` }</span></label>
             {
                 fieldType == 'input' ?
                 <input type={ type } name={ name } id={ id } value={ value } onChange={ handler } className='w-full outline-none border-none text-zinc-700 text-[0.95rem] py-[3px] font-medium' /> :
@@ -16,9 +16,9 @@ const FormField = ({ label, fieldType, type, name, id, value, error, options, ha
                     }
                 </select> :
                 fieldType == 'textarea' &&
-                <textarea name={ name } id={ id } value={ value } onChange={ handler } cols="30" rows="4" className='w-full outline-none border-none text-zinc-700 text-[0.95rem] py-[3px] font-medium resize-none'></textarea>
+                <textarea name={ name } id={ id } value={ value } onChange={ handler } cols="30" rows="5" className='w-full outline-none border-none text-zinc-700 text-[0.95rem] py-[3px] font-medium resize-none'></textarea>
             }
-            { error && <span className='text-[0.75rem] text-red-600 font-medium'>{ error }</span> }
+            { error && <span className='text-[0.75rem] text-red-600'>{ error }</span> }
         </div>
     )
 }

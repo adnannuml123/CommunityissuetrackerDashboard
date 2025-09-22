@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { IESCO, WASA, Municipality, Other } from '../../assets/CustomIcons'
 import Button from '../../theme/components/admin/Button'
-import { getLastStatus } from '../../utils/helper'
+import Modal from '../../theme/components/admin/modal/Modal'
+import AddUser from '../../theme/models/user/AddUser'
+import DeleteUser from '../../theme/models/user/DeleteUser'
+import ActiveUser from '../../theme/models/user/ActiveUser'
+import InactiveUser from '../../theme/models/user/InactiveUser'
 
 
 const NavItem = ({ index, text, handler, currentRole }) => {
@@ -16,7 +20,7 @@ const NavItem = ({ index, text, handler, currentRole }) => {
     )
 }
 
-const UserItem = ({ user }) => {
+const UserItem = ({ user, handler }) => {
     
     return (
         <div className='w-full flex flex-col md:flex-row gap-3 items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
@@ -39,8 +43,8 @@ const UserItem = ({ user }) => {
                     }
                 </span>
                 <div className='flex items-center justify-end gap-3 self-end md:self-auto'>
-                    <Button text={ user.status === 0 ? "Active" : user.status === 1 && "Inactive" } />
-                    <Button text={ "Delete" } />
+                    <Button text={ user.status === 0 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler }/>
+                    <Button text={ "Delete" } handler={ handler.getDeleteModalHandler } />
                 </div>
             </div>
         </div>
@@ -98,23 +102,50 @@ const Users = () => {
         )
     }, [role])
 
+    const [ children, setChildren ] = useState(null)
+    
+    const getAddModalHandler = () => {
+        setChildren(<AddUser cancelHandler={ cancelHandler } />)
+    }
+
+    const getActiveModalHandler = () => {
+        setChildren(<ActiveUser cancelHandler={ cancelHandler } />)
+    }
+    
+    const getInactiveModalHandler = () => {
+        setChildren(<InactiveUser cancelHandler={ cancelHandler } />)
+    }
+
+    const getDeleteModalHandler = () => {
+        setChildren(<DeleteUser cancelHandler={ cancelHandler } />)
+    }
+
+    const cancelHandler = (e) => {
+        e.preventDefault()
+        setChildren(null)
+    }
+
     return (    
-        <section className='w-full'>
-            <nav>
-                <ul className='flex items-center justify-start gap-2 overflow-scroll'>
-                    <NavItem index={0} text={ "All Users" } handler={ () => setRole(0) } currentRole={ role } />
-                    <NavItem index={2} text={ "Admins" } handler={ () => setRole(2) } currentRole={ role } />
-                    <NavItem index={3} text={ "Reporters" } handler={ () => setRole(3) } currentRole={ role } />
-                </ul>
-            </nav>
-            <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
-                {
-                    displayUsers.map(( user, index ) => (
-                        <UserItem user={ user } key={ index } />
-                    ))
-                }
-            </div>
-        </section>
+        <Fragment>
+            <Modal children={ children } />
+            <section className='w-full'>
+                <nav className='w-full flex items-center justify-between'>
+                    <ul className='flex items-center justify-start gap-2 overflow-scroll'>
+                        <NavItem index={0} text={ "All Users" } handler={ () => setRole(0) } currentRole={ role } />
+                        <NavItem index={2} text={ "Admins" } handler={ () => setRole(2) } currentRole={ role } />
+                        <NavItem index={3} text={ "Reporters" } handler={ () => setRole(3) } currentRole={ role } />
+                    </ul>
+                    <Button text={ "Add Admin" } handler={ getAddModalHandler } />
+                </nav>
+                <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
+                    {
+                        displayUsers.map(( user, index ) => (
+                            <UserItem user={ user } handler={{ getActiveModalHandler, getInactiveModalHandler, getDeleteModalHandler }} key={ index } />
+                        ))
+                    }
+                </div>
+            </section>
+        </Fragment>
     )
 }
 

@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { IESCO, WASA, Municipality, Other } from '../../assets/CustomIcons'
 import Button from '../../theme/components/admin/Button'
 import { getLastStatus } from '../../utils/helper'
-
 
 const NavItem = ({ index, text, handler, currentItem }) => {
 
@@ -125,24 +124,27 @@ const Reports = () => {
     }, [item])
 
     return (    
-        <section className='w-full'>
-            <nav>
-                <ul className='flex items-center justify-start gap-2 overflow-scroll'>
-                    <NavItem index={0} text={ "All Reports" } handler={ () => setItem(0) } currentItem={ item } />
-                    <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
-                    <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />
-                    <NavItem index={3} text={ "Municipality" } handler={ () => setItem(3) } currentItem={ item } />
-                    <NavItem index={4} text={ "Other" } handler={ () => setItem(4) } currentItem={ item } />
-                </ul>
-            </nav>
-            <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
-                {
-                    displayReports.map(( report, index ) => (
-                        <ReportItem report={ report } key={ index } />
-                    ))
-                }
-            </div>
-        </section>
+        <Fragment>
+            
+            <section className='w-full'>
+                <nav>
+                    <ul className='flex items-center justify-start gap-2 overflow-scroll'>
+                        <NavItem index={0} text={ "All Reports" } handler={ () => setItem(0) } currentItem={ item } />
+                        <NavItem index={1} text={ "WASA" } handler={ () => setItem(1) } currentItem={ item } />
+                        <NavItem index={2} text={ "IESCO" } handler={ () => setItem(2) } currentItem={ item } />
+                        <NavItem index={3} text={ "Municipality" } handler={ () => setItem(3) } currentItem={ item } />
+                        <NavItem index={4} text={ "Other" } handler={ () => setItem(4) } currentItem={ item } />
+                    </ul>
+                </nav>
+                <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
+                    {
+                        displayReports.map(( report, index ) => (
+                            <ReportItem report={ report } key={ index } />
+                        ))
+                    }
+                </div>
+            </section>
+        </Fragment>
     )
 }
 
