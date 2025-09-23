@@ -8,47 +8,23 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const jwtSecret = process.env.JWT_SECRET
 
-// Get All Users. Using "api/auth/getAllUsers". Login Required
-router.get("/getAllUsers", getAuth, async (req, res) => {
+// Get User Info. Using "api/auth/getInfo". Login required
+router.get("/getInfo", getAuth, async (req, res) => {
     try {
-        // Check if not an admin
-        if (req.user.role != 1) return res.status(401).json("Not Authorized to Access")
+        // Destructuring id from the request
+        const { id } = req.user
 
-        // Find all Users
-        const users = await User.find({ role: 3 }).sort({ createdAt: -1 })
+        // Find by id
+        const user = await User.findById(id).select("-password")
 
         // Returning response to the client
-        return res.status(200).json(users)        
-        
-    } catch (err) {
-        console.log(err)
-        return res.status(500).json("Internal Server Error")
-    }
-})
-
-// Get All Admins. Using "api/auth/getAllAdmins". Login Required
-router.get("/getAllAdmins", getAuth, async (req, res) => {
-    try {
-        // Check if not an admin
-        if (req.user.role != 1) return res.status(401).json("Not Authorized to Access")
-
-        // Find all Users
-        const users = await User.find({ role: 2 }).sort({ createdAt: -1 })
-        
-        // Returning response to the client
-        return res.status(200).json(users)    
+        return res.status(200).json(user)
 
     } catch (err) {
         console.log(err)
         return res.status(500).json("Internal Server Error")
     }
 })
-
-// Get Users Count. Using "api/auth/getUsersCount". Login required
-
-
-// Get Employees Count. Using "api/auth/getEmployeesCount". Login required
-
 
 // Register User. Using "api/auth/register". No Login required
 router.post("/register", 
@@ -102,7 +78,59 @@ router.post("/register",
 )
 
 // Register Admin. Using "api/auth/registerAdmin". Login required
+router.post("/registerAdmin", 
+    getAuth,
+    [
+        body('name', 'Name is required').exists(),
+        body('name', 'Name cannot be shorter than 3 characters').isLength({ min: 3 }),
+        body('email', 'Email is required').exists(),
+        body('email', 'Email should be valid').isEmail(),
+        body('phone', 'Phone is required').exists(),
+        body('password', 'Password is required').exists()
+    ],
+    async (req, res) => {
+        try {
+            // Check if not an admin
+            if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+                
+            // Get errors from request
+            const errors = validationResult(req)
 
+            // Check if errors exists return array
+            if (!errors.isEmpty()) return res.status(400).json( errors.array() )
+            
+            // Destructuring the request
+            const { name, email, phone, password, address } = req.body
+
+            // Check if email already exists
+            let user = await User.findOne({ email })
+
+            // If email exists
+            if (user) return res.status(400).json("Email already exists")   
+
+            // Creat password hash
+            const salt = await bcrypt.genSalt(10)
+            const hashedPassword = await bcrypt.hash(password, salt)
+
+            // Register the user
+            user = await User.create({
+                name: name, 
+                email: email, 
+                phone: phone,
+                password: hashedPassword,
+                role: 2,
+                address: address
+            })
+
+            // Returning response to the client
+            return res.status(201).json("Admin created successfully!!")      
+
+        } catch (err) {
+            console.log(err)
+            return res.status(500).json("Internal Server Error")
+        }
+    }
+)
 
 // Login User. Using "api/auth/login". No login required
 router.post("/login",
@@ -166,15 +194,7 @@ router.post("/login",
 )
 
 // Update Profile. Using "api/auth/updateProfile". Login required
-router.put("/updateProfile", 
-    // [
-    //     body('name', 'Name is required').exists(),
-    //     body('name', 'Name cannot be shorter than 3 characters').isLength({ min: 3 }),
-    //     body('email', 'Email is required').exists(),
-    //     body('email', 'Email should be valid').isEmail(),
-    //     body('phone', 'Phone is required').exists(),
-    //     body('password', 'Password is required').exists()
-    // ],
+router.put("/updateProfile",
     getAuth,
     async (req, res) => {
         try {
@@ -218,13 +238,95 @@ router.put("/updateProfile",
     }
 )
 
-// Delete User. Using "api/auth/delete/:id". Login required
+// Ban User. Using "api/auth/ban/:id". Login required
+router.put("/ban/:id",
+    getAuth,
+    async (req, res) => {
+        try {
+            // Check if not an admin
+            if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+            
+            // Setup banned user
+            const bannedUser = { status: 2 }
 
+            // Destructuring id from request
+            const { id } = req.params
+
+            // Find and delete the user by id
+            let user = await User.findByIdAndUpdate(id, { $set: bannedUser }, { $new: true })
+
+            // If user doesn't exists 
+            if (!user) return res.status(404).json("User not found")
+            
+            // Returning response to the client
+            return res.status(200).json("User banned successfully!!")      
+
+        } catch (err) {
+            console.log(err)
+            return res.status(500).json("Internal Server Error")
+        }
+    }
+)
 
 // Active User. Using "api/auth/active/:id". Login required
+router.put("/active/:id",
+    getAuth,
+    async (req, res) => {
+        try {
+            // Check if not an admin
+            if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+            
+            // Setup active user
+            const activeUser = { status: 1 }
 
+            // Destructuring id from request
+            const { id } = req.params
 
-// Ban User. Using "api/auth/ban/:id". Login required
+            // Find and delete the user by id
+            let user = await User.findByIdAndUpdate(id, { $set: activeUser }, { $new: true })
+
+            // If user doesn't exists 
+            if (!user) return res.status(404).json("User not found")
+            
+            // Returning response to the client
+            return res.status(200).json("User active successfully!!")      
+
+        } catch (err) {
+            console.log(err)
+            return res.status(500).json("Internal Server Error")
+        }
+    }
+)
+
+// Inactive User. Using "api/auth/inactive/:id". Login required
+router.put("/inactive/:id",
+    getAuth,
+    async (req, res) => {
+        try {
+            // Check if not an admin
+            if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+            
+            // Setup inactive user
+            const inActiveUser = { status: 0 }
+
+            // Destructuring id from request
+            const { id } = req.params
+
+            // Find and delete the user by id
+            let user = await User.findByIdAndUpdate(id, { $set: inActiveUser }, { $new: true })
+
+            // If user doesn't exists 
+            if (!user) return res.status(404).json("User not found")
+            
+            // Returning response to the client
+            return res.status(200).json("User inactive successfully!!")      
+
+        } catch (err) {
+            console.log(err)
+            return res.status(500).json("Internal Server Error")
+        }
+    }
+)
 
 
 
