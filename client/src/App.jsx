@@ -5,6 +5,7 @@ import './App.css'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
 import Dashboard from './pages/dashboard/Dashboard'
+import Login from './pages/auth/Login'
 
 function App() {
 
@@ -12,6 +13,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path={ "/" } index element={ <LandingPage /> } />
+        <Route path={ "/auth" } element={ <Login /> } />
         {/* Protected Routes */}
         <Route path={ "/auth/dashboard/*" } element={ <Dashboard /> } />
       </Routes>
