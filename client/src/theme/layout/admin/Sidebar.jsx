@@ -12,10 +12,10 @@ const ListItem = ({ icon, redirect }) => {
         <li>
             <Link 
                 to={ redirect }
-                className={ `flex items-center justify-between gap-3 md:gap-10 px-3 md:px-6 py-2 md:py-4 ${ pathname == redirect ? 'bg-secondary-400' : 'bg-transparent' } rounded-full md:translate-x-[20px] duration-300` }
+                className={ `flex items-center justify-between gap-3 md:gap-10 px-1.5 sm:px-2.5 md:px-6 py-2 md:py-4 ${ pathname == redirect ? 'bg-secondary-400' : 'bg-transparent' } rounded-full md:translate-x-[20px] duration-300` }
             >
                 <span className='w-5 h-5 flex items-center justify-center fill-secondary-200'>{ icon }</span>
-                <span className={ `flex h-2.5 w-2.5 rounded-full ${ pathname === redirect ? 'bg-secondary-200' : 'bg-transparent' } duration-300` }></span>
+                <span className={ `flex h-2 md:h-2.5 w-2 md:w-2.5 rounded-full ${ pathname === redirect ? 'bg-secondary-200' : 'bg-transparent' } duration-300` }></span>
             </Link>
         </li>
     )
