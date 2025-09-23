@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 const { Schema } = mongoose
 
 const StatusSchema = new Schema({
-    statusType: { type: String, enum: [ "Pending", "Assigned", "In-Progress", "Resolved" ], required: true },
+    statusType: { type: String, enum: [ "Pending", "Forwarded", "In-Progress", "Resolved" ], required: true },
     description: { type: String }
 }, { timestamps: true })
 
@@ -12,6 +12,7 @@ const ReportSchema = new Schema({
     subCategory: { type: String, required: true },
     description: { type: String, required: true },
     priority: { type: String, required: true },
+    currentStatus: { type: String, enum: [ "Pending", "Forwarded", "In-Progress", "Resolved" ], default: "Pending" },
     status: [ StatusSchema ],
     isActive: { type: Boolean, default: 1 },
     reporter: { type: Schema.Types.ObjectId, ref: 'user', required: true }

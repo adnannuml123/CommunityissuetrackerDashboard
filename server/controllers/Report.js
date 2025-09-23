@@ -5,10 +5,40 @@ const { body, validationResult } = require('express-validator')
 const router = express.Router()
 
 // Get All Reports. Using "api/report/getAll". Login required
+router.get("/getAll", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Get all reports
+        const reports = await Report.find({ isActive: 1 }).sort({ createdAt: -1 })
 
-// Get Pending Reports. Using "api/report/getPending". Login required
+        // Returning response to the client
+        return res.status(200).json(reports)
 
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Get Pending Reports Count. Using "api/report/getPendingCount". Login required
+router.get("/getPendingCount", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        // Get count of reports that are pending
+        const pendingReports = await Report.countDocuments({ currentStatus: "Pending" })
+
+        // Returning response to the client
+        return res.status(200).json(pendingReports)
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
 
 // Get All by User. Using "api/report/getAllByUser". Login required
 router.get("/getAllByUser", getAuth, async (req, res) => {
@@ -24,6 +54,105 @@ router.get("/getAllByUser", getAuth, async (req, res) => {
 
         // Returning response to the client
         return res.status(200).json( reports )
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Get Pending Reports. Using "api/report/getPending". Login required
+router.get("/getPending", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        // Find all pending reports
+        const pendingReports = await Report.find({ currentStatus: "Pending", isActive: 1 }).sort({ createdAt: -1 })
+
+        // Returning response to the client
+        return res.status(200).json( pendingReports )
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Get Forwarded Reports Count. Using "api/report/getForwardedCount". Login required
+router.get("/getForwardedCount", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        // Find all pending reports
+        const inProgressCount = await Report.countDocuments({ currentStatus: "Forwarded", isActive: 1 }).sort({ createdAt: -1 })
+        const totalReports = await Report.countDocuments({ isActive: 1 })
+
+        // Returning response to the client
+        return res.status(200).json({ inProgressCount, totalReports })
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Get In-Progress Reports Count. Using "api/report/getInProgressCount". Login required
+router.get("/getInProgressCount", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        // Find all pending reports
+        const inProgressCount = await Report.countDocuments({ currentStatus: "In-Progress", isActive: 1 }).sort({ createdAt: -1 })
+        const totalReports = await Report.countDocuments({ isActive: 1 })
+
+        // Returning response to the client
+        return res.status(200).json({ inProgressCount, totalReports })
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Get Past 14 Days Statistics. Using "api/report/getPastFourteenDaysStatistics"
+router.get("/getPastFourteenDaysStatistics", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        const fourteenDaysAgo = new Date()
+        fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14)
+
+        const statistics = await Report.aggregate([
+            {
+                $match: {
+                    createdAt: { $gte: fourteenDaysAgo }
+                }
+            },
+            {
+                $group: {
+                    _id: { day: { $dayOfMonth: "$createdAt" } },
+                    count: { $sum: 1 }
+                }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    day: "$_id.day",
+                    count: 1
+                }
+            },
+            { $sort: { day: 1 } }
+        ])
+
+        // Calculate total count
+        const totalCount = statistics.reduce((acc, d) => acc + d.count, 0)
+
+        // Returning response to the client
+        return res.status(200).json({ statistics, totalCount })
 
     } catch (err) {
         console.log(err)
@@ -188,24 +317,128 @@ router.put("/delete/:id", getAuth, async (req, res) => {
     }
 })
 
-// Update Status. Using "api/report/updateStatus/:id". Login required
+// Get Statistics. Using "api/report/getStatistics". Login required
+router.get("/getStatistics", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Get all reports
+        const statistics = await Report.aggregate([
+            {
+                $match: { isActive: true }
+            },
+            {
+                $group: {
+                    _id: "$category",
+                    count: { $sum: 1 }
+                }
+            }
+        ])
 
-// Get Reports Count. Using "api/report/getReportsCount". Login required
+        const categories = ["WASA", "IESCO", "Municipality", "Other"]
 
+        // Convert to fixed structure
+        const finalStats = categories.reduce((acc, cat) => {
+            const found = statistics.find(c => c._id === cat)
+            acc[cat] = found ? found.count : 0
+            return acc
+        }, {})
 
-// Get Pending Reports Count. Using "api/report/getPendingCount". Login required
+        
+        // Calculate total
+        finalStats.totalReports = Object.values(finalStats).reduce((sum, c) => sum + c, 0)
 
+        // Returning response to the client
+        return res.status(200).json(finalStats)
 
-// Get In-Progress Report Count. Using "api/report/getInProgressCount". Login required
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
 
+// Forward Report. Using "api/report/forward/:id". Login required
+router.put("/forward/:id", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
-// Get Resolved Count. Using "api/report/getResolvedCount". Login required
+        // Setup forward status
+        const newStatus = {
+            statusType: "Forwarded",
+            description: "Report forwarded to the concerned department"
+        }
 
+        // Destructure id from the request 
+        const { id } = req.params
+        
+        // Find by id and update report to forwarded
+        const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
 
-// Get Reports Statistics. Using "api/report/getStatistics". Login required
+        // Returning response to the client
+        return res.status(200).json("Report forwarded successfully")
 
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
 
+// Assign Team. Using "api/report/assignTeam/:id". Login required
+router.put("/assignTeam/:id", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        const { description } = req.body
+
+        // Setup assign team in-progress status
+        const newStatus = {
+            statusType: "In-Progress",
+            description: description
+        }
+
+        // Destructure id from the request 
+        const { id } = req.params
+        
+        // Find by id and update report to in-progress
+        const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
+
+        // Returning response to the client
+        return res.status(200).json("Team assigned successfully")
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
+// Complete Report. Using "api/report/complete/:id". Login required
+router.put("/complete/:id", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+
+        // Setup assign team in-progress status
+        const newStatus = {
+            statusType: "Resolved",
+            description: "Issue has been resolved"
+        }
+
+        // Destructure id from the request 
+        const { id } = req.params
+        
+        // Find by id and update report to complete
+        const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
+
+        // Returning response to the client
+        return res.status(200).json("Issue resolved successfully")
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
 
 module.exports = router
