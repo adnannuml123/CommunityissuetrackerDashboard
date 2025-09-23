@@ -13,11 +13,11 @@ dist-ssr
 *.local
 
 # Editor directories and files
-.env
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+.env
 *.suo
 *.ntvs*
 *.njsproj
