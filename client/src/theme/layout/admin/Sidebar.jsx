@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { MdDashboard, MdOutlineDashboard } from 'react-icons/md'
 import { Link, useLocation } from 'react-router-dom'
 import { Dashboard, Logout, Reports, Settings, Users } from '../../../assets/CustomIcons'
+import UserContext from '../../../context/user/UserContext'
 
 const ListItem = ({ icon, redirect }) => {
     
@@ -21,6 +22,9 @@ const ListItem = ({ icon, redirect }) => {
 }
 
 const Sidebar = () => {
+
+    const { user } = useContext(UserContext)
+
     return (
         <aside className='flex flex-col items-center justify-between w-full md:w-auto h-auto md:h-[100dvh] bg-primary-500 py-3 md:py-10'>
             <div className='flex flex-col w-full items-center justify-center gap-10'>
@@ -29,7 +33,7 @@ const Sidebar = () => {
                     <ul className='flex flex-row md:flex-col items-center justify-between px-3 sm:px-6 md:px-0 gap-1.5'>
                         <ListItem icon={ <Dashboard /> } redirect={ "/auth/dashboard" } />
                         <ListItem icon={ <Reports /> } redirect={ "/auth/dashboard/reports" } />
-                        <ListItem icon={ <Users /> } redirect={ "/auth/dashboard/users" } />
+                        { user.role === 1 && <ListItem icon={ <Users /> } redirect={ "/auth/dashboard/users" } /> }
                         <ListItem icon={ <Settings /> } redirect={ "/auth/dashboard/settings" } />
                     </ul>
                 </nav>
