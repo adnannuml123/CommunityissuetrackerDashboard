@@ -1,6 +1,7 @@
 import React from 'react'
 import { FaGooglePlay, FaApple } from "react-icons/fa"
 import MobileMockup from '/images/mobile-mockup.png'
+import SecondaryButton from '../../components/client/SecondaryButton'
 
 const DownloadApp = () => {
     return (
@@ -11,8 +12,8 @@ const DownloadApp = () => {
                     Take the power of community action with you wherever you go. Our mobile app makes reporting issues easier than ever.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start space-x-4">
-                    <a href="#"  className="text-xl  flex items-end justify-between gap-5 px-6 py-3 bg-white text-primary-500 rounded-lg shadow-md font-semibold hover:opacity-80 transition duration-300">App Store <FaApple className='text-3xl' /></a>
-                    <a href="#"  className="text-xl  flex items-end justify-between gap-5 px-6 py-3 bg-white text-primary-500 rounded-lg shadow-md font-semibold hover:opacity-80 transition duration-300">Google Play <FaGooglePlay className='text-2xl' /></a>
+                    <SecondaryButton text={ "App Store" } icon={ <FaApple /> } />
+                    <SecondaryButton text={ "Google Play" } icon={ <FaGooglePlay /> } />
                 </div>
             </div>
             <div className="w-full md:w-1/2 self-end">
