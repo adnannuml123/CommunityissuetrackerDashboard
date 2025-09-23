@@ -5,6 +5,7 @@ import { Route, Routes } from 'react-router-dom'
 import Users from './Users'
 import Reports from './Reports'
 import Settings from './Settings'
+import AdminProtectedRoute from '../../utils/routes-protection/AdminProtectedRoute'
 
 const Dashboard = () => {
     return (
@@ -14,7 +15,7 @@ const Dashboard = () => {
                 <Header />
                 <Routes>
                     <Route index element={ <Home /> } />
-                    <Route path={ "/users" } element={ <Users /> } />
+                    <Route path={ "/users" } element={ <AdminProtectedRoute> <Users /> </AdminProtectedRoute> } />
                     <Route path={ "/reports" } element={ <Reports /> } />
                     <Route path={ "/settings" } element={ <Settings /> } />
                 </Routes>
