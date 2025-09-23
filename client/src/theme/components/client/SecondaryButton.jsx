@@ -1,13 +1,15 @@
-import { Link } from "react-router-dom"
+import React from 'react'
 
-const SecondaryButton = ({ text, redirect }) => {
+const SecondaryButton = ({ text, icon, id, handler }) => {
     return (
-        <Link
-            to={ redirect }
-            className="border-white border-1 rounded-full py-2.5 px-5 text-md hover:bg-white hover:text-primary-700  font-semibold duration-300"
+        <button 
+            className='flex items-center justify-between gap-3 text-lg text-white border-2 border-white hover:bg-white hover:text-primary-500 px-6 py-2 rounded-full font-medium duration-300'
+            onClick={ handler }
+            id={ id }
         >
             { text }
-        </Link>
+            <span className='text-2xl'>{ icon }</span>
+        </button>
     )
 }
 
