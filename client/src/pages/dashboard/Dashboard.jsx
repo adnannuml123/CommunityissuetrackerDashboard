@@ -6,6 +6,7 @@ import Users from './Users'
 import Reports from './Reports'
 import Settings from './Settings'
 import AdminProtectedRoute from '../../utils/routes-protection/AdminProtectedRoute'
+import Notices from './Notices'
 
 const Dashboard = () => {
     return (
@@ -17,6 +18,7 @@ const Dashboard = () => {
                     <Route index element={ <Home /> } />
                     <Route path={ "/users" } element={ <AdminProtectedRoute> <Users /> </AdminProtectedRoute> } />
                     <Route path={ "/reports" } element={ <Reports /> } />
+                    <Route path={ "/notices" } element={ <AdminProtectedRoute> <Notices /> </AdminProtectedRoute> } />
                     <Route path={ "/settings" } element={ <Settings /> } />
                 </Routes>
             </div>
