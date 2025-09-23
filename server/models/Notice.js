@@ -4,7 +4,7 @@ const { Schema } = mongoose
 const NoticeSchema = new Schema({
     title: { type: String, required: true },
     description: { type: String, required: true },
-    isActive: { type: String, default: 1, required: true }
+    isActive: { type: Boolean, default: 1, required: true }
 }, { timestamps: true })
 
 const Notice = mongoose.model('notice', NoticeSchema)
