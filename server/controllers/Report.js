@@ -85,12 +85,12 @@ router.get("/getForwardedCount", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
-        // Find all pending reports
-        const inProgressCount = await Report.countDocuments({ currentStatus: "Forwarded", isActive: 1 }).sort({ createdAt: -1 })
+        // Find all forwarded reports count
+        const forwardedCount = await Report.countDocuments({ currentStatus: "Forwarded", isActive: 1 }).sort({ createdAt: -1 })
         const totalReports = await Report.countDocuments({ isActive: 1 })
 
         // Returning response to the client
-        return res.status(200).json({ inProgressCount, totalReports })
+        return res.status(200).json({ forwardedCount, totalReports })
 
     } catch (err) {
         console.log(err)
@@ -104,7 +104,7 @@ router.get("/getInProgressCount", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
-        // Find all pending reports
+        // Find all in-progress reports count
         const inProgressCount = await Report.countDocuments({ currentStatus: "In-Progress", isActive: 1 }).sort({ createdAt: -1 })
         const totalReports = await Report.countDocuments({ isActive: 1 })
 

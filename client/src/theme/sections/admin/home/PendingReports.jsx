@@ -5,6 +5,9 @@ import Button from '../../../components/admin/Button'
 import { getLastStatus } from '../../../../utils/helper'
 import ForwardReport from '../../../models/report/ForwardReport'
 import Modal from '../../../components/admin/modal/Modal'
+import axiosInstance from '../../../../utils/axiosInstance'
+import DashLoader from '../../../components/admin/DashLoader'
+import Alert from '../../../components/Alert'
 
 
 const NavItem = ({ index, text, handler, currentItem }) => {
@@ -53,68 +56,31 @@ const ReportItem = ({ report, handler }) => {
 const PendingReports = () => {
 
     const [ item, setItem ] = useState(0)
+    const [ isLoading, setIsLoading ] = useState(true)
+    const [ response, setResponse ] = useState({})
+    const [ reports, setReports ] = useState([])
 
-    const [ reports, setReports ] = useState([
-        { 
-            _id: "8dshr3hff94tmaofd",
-            title: "Water supply disruption in Block A", 
-            description: "No water supply for the last 3 days in our area", 
-            category: "WASA", 
-            subCategory: "Leakage", 
-            priority: "High", 
-            status: [ 
-                { statusType: "Pending" }
-            ], 
-            reporter: { name: "John Rick" } 
-        },
-        { 
-            _id: "7w953mf0epffeafdsgasf",
-            title: "Street lights not working", 
-            description: "Main road street light have been off for a week",
-            category: "IESCO",
-            subCategory: "Street Lights",
-            priority: "Medium",
-            status: [
-                { statusType: "Pending" }
-            ],
-            reporter: { name: "John Rick" } },
-        {
-            _id: "523n62o602mfsfsagf",
-            title: "Power outage issue",
-            description: "Frequent power cuts in our locality",
-            category: "Municipality",
-            subCategory: "Electricity",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending" }
-            ],
-            reporter: { name: "John Rick" } 
-        },
-        {
-            _id: "16ijtwe0fse9f0dsfsa",
-            title: "Water supply disruption in Block A",
-            description: "No water supply for the last 3 days in our area",
-            category: "Other",
-            subCategory: "Leakage",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending" }
-            ],
-            reporter: { name: "John Rick" } 
-        },
-        { 
-            _id: "f8asf9a2412r251",
-            title: "Water supply disruption in Block A",
-            description: "No water supply for the last 3 days in our area",
-            category: "Other",
-            subCategory: "Leakage",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending" }
-            ],
-            reporter: { name: "John Rick" }
+    const getPendingReports = async () => {
+        try {
+            const resp = await axiosInstance.get("/api/report/getPending")
+            setReports(resp.data)
+            setDisplayReports(resp.data)
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: "Bad Request" })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
         }
-    ])
+    }
+
+    useEffect(() => {
+        getPendingReports()
+    }, [])
 
     const [ displayReports, setDisplayReports ] = useState(reports)
 
@@ -145,8 +111,10 @@ const PendingReports = () => {
     }
 
     return (    
+        isLoading ? <DashLoader /> :
         <Fragment>
             <Modal children={ children } />
+            <Alert response={ response }/>
             <section className='w-full'>
                 <nav>
                     <ul className='flex items-center justify-start gap-2 overflow-scroll'>
@@ -159,9 +127,11 @@ const PendingReports = () => {
                 </nav>
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
+                        displayReports.length > 0 ?
                         displayReports.map(( report, index ) => (
                             <ReportItem report={ report } handler={{ getForwardModalHandler }} key={ index } />
-                        ))
+                        )) :
+                        <p className='text-center text-secondary-400 mx-auto'>No Pending Reports Found</p>
                     }
                 </div>
             </section>

@@ -1,5 +1,8 @@
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { Reports } from "../../../../assets/CustomIcons"
+import axiosInstance from "../../../../utils/axiosInstance"
+import DashLoader from "../../../components/admin/DashLoader"
+import { formatNumber } from "../../../../utils/helper"
 
 const ChartStick = ({ count, height, highlight, day }) => {
     return (
@@ -19,34 +22,68 @@ const ChartStick = ({ count, height, highlight, day }) => {
 
 const ReportStatistics = () => {
 
-    const [ data, setData ] = useState([
-        { count: 15, day: "7" },
-        { count: 17, day: "8" },
-        { count: 9, day: "9" },
-        { count: 5, day: "10" },
-        { count: 17, day: "11" },
-        { count: 25, day: "12" },
-        { count: 7, day: "13" },
-        { count: 9, day: "14" },
-        { count: 40, day: "15" },
-        { count: 35, day: "16" },
-        { count: 28, day: "17" },
-        { count: 18, day: "18" },
-        { count: 6, day: "19" },
-        { count: 16, day: "20" },
-    ])
+    const [ isLoading, setIsLoading ] = useState(true)
+    const [ response, setResponse ] = useState({})
 
-    const maxCount = Math.max(...data.map(item => item.count))
+    const [ data, setData ] = useState({
+        statistics: [
+            { count: 15, day: "7" },
+            { count: 17, day: "8" },
+            { count: 9, day: "9" },
+            { count: 5, day: "10" },
+            { count: 17, day: "11" },
+            { count: 25, day: "12" },
+            { count: 7, day: "13" },
+            { count: 9, day: "14" },
+            { count: 40, day: "15" },
+            { count: 35, day: "16" },
+            { count: 28, day: "17" },
+            { count: 18, day: "18" },
+            { count: 6, day: "19" },
+            { count: 16, day: "20" },
+        ],
+        totalReports: 100
+    })
+
+    const [maxCount, setMaxCount] = useState(0)
+
+    const getPastFourteenDaysStatistics = async () => {
+        try {
+            const resp = await axiosInstance.get("/api/report/getPastFourteenDaysStatistics")
+            setData(resp.data)
+            console.log(resp.data)
+
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: "Bad Request" })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
+    }
+
+    useEffect(() => {
+        getPastFourteenDaysStatistics()
+    }, [])
+
+    useEffect(() => {
+        if (data?.statistics) setMaxCount(Math.max(...data.statistics.map(item => item.count)))
+    }, [data])
 
     return (
+        isLoading ? <DashLoader /> :
         <section className="w-full p-8 bg-linear-to-r from-secondary-200 to-secondary-200 rounded-[40px]">
             <h4 className='text-xl text-primary-500 mb-2 font-medium'>Report Statistics</h4>
             <div className={`flex items-end justify-between h-70`}>
                 {
-                    data.map(( item, index ) => (
+                    data.statistics.map(( item, index ) => (
                         <ChartStick count={ item.count } day={ item.day } height={ (item.count / maxCount) * 100 } highlight={ item.count === maxCount } key={index}/>
                     ))
-                }                
+                }
             </div>
             <div className="h-0.5 w-full bg-secondary-400 my-5" />
             <div className="flex items-start justify-between">
@@ -57,7 +94,7 @@ const ReportStatistics = () => {
                         <p className="text-sm text-secondary-400">Past 14 Days</p>
                     </div>
                 </div>
-                <h3 className="text-xl text-primary-500 font-medium">150</h3>
+                <h3 className="text-xl text-primary-500 font-medium">{ formatNumber(data.totalCount) }</h3>
 
             </div>
         </section>
