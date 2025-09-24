@@ -27,7 +27,6 @@ const Home = () => {
             else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
             else setResponse({ error: err.response?.statusText })
         } finally {
-            setIsLoading(false)
             setTimeout(() => {
                 setResponse({})
             }, 3000)
