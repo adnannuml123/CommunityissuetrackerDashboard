@@ -217,8 +217,16 @@ router.post("/login",
 // Logout User. Using "api/auth/logout". Login required
 router.post("/logout", getAuth, async (req, res) => {
     try {
-        // Clearing Up Cookies
-        return res.setHeader('set-cookie', 'token=; Path=/; Max-Age=0').status(200).json("Logout Successfully !!")
+        // Clearing up cookies
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+            path: "/"
+        })
+
+        // Returning response to the client
+        return res.status(200).json("Logout Successfully !!")
 
     } catch (err) {
         console.log(err)
