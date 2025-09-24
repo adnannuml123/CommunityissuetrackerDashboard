@@ -47,7 +47,7 @@ const Login = () => {
             navigate("/auth/dashboard")
         } catch (err) {
             if (err.response?.status == 400) {
-                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.status[0].msg })
+                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.data[0].msg })
                 else if (err.response?.data) setResponse({ error: err.response?.data })
                 else setResponse({ error: "Bad Request" })
             }

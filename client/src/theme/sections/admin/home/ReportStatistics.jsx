@@ -51,7 +51,6 @@ const ReportStatistics = () => {
         try {
             const resp = await axiosInstance.get("/api/report/getPastFourteenDaysStatistics")
             setData(resp.data)
-            console.log(resp.data)
 
         } catch (err) {
             if (err.response?.status == 400) setResponse({ error: "Bad Request" })

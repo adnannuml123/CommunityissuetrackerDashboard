@@ -42,7 +42,7 @@ const AssignTeam = ({ setResponse, id, cancelHandler }) => {
             cancelHandler()
         } catch (err) {
             if (err.response?.status == 400) {
-                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.status[0].msg })
+                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.data[0].msg })
                 else setResponse({ error: "Bad Request" })
             }
             else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
