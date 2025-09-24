@@ -8,6 +8,7 @@ import ActiveUser from '../../theme/models/user/ActiveUser'
 import InactiveUser from '../../theme/models/user/InactiveUser'
 import axiosInstance from '../../utils/axiosInstance'
 import Alert from '../../theme/components/Alert'
+import DashLoader from '../../theme/components/admin/DashLoader'
 
 
 const NavItem = ({ index, text, handler, currentRole }) => {
@@ -125,6 +126,7 @@ const Users = () => {
     }, [ response.message ])
 
     return (    
+        isLoading ? <DashLoader /> :
         <Fragment>
             <Alert response={ response } />
             <Modal children={ children } />

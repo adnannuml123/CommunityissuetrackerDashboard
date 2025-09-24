@@ -129,7 +129,7 @@ const Reports = () => {
 
     useEffect(() => {
         getAllReports()
-    }, [ response ])
+    }, [ response.message ])
 
     return (    
         isLoading ? <DashLoader /> :
