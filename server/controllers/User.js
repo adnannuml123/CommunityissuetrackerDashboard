@@ -8,6 +8,24 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const jwtSecret = process.env.JWT_SECRET
 
+// Get All Users. Using "api/auth/getAll". Login required
+router.get("/getAll", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+
+        // Get all users
+        const users = await User.find().select("-password").sort({ createdAt: - 1 })
+
+        // Returning response to the client
+        return res.status(200).json(users)
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
 // Get User Info. Using "api/auth/getInfo". Login required
 router.get("/getInfo", getAuth, async (req, res) => {
     try {

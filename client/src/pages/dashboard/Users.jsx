@@ -3,9 +3,11 @@ import { IESCO, WASA, Municipality, Other } from '../../assets/CustomIcons'
 import Button from '../../theme/components/admin/Button'
 import Modal from '../../theme/components/admin/modal/Modal'
 import AddUser from '../../theme/models/user/AddUser'
-import DeleteUser from '../../theme/models/user/DeleteUser'
+import BanUser from '../../theme/models/user/BanUser'
 import ActiveUser from '../../theme/models/user/ActiveUser'
 import InactiveUser from '../../theme/models/user/InactiveUser'
+import axiosInstance from '../../utils/axiosInstance'
+import Alert from '../../theme/components/Alert'
 
 
 const NavItem = ({ index, text, handler, currentRole }) => {
@@ -36,15 +38,16 @@ const UserItem = ({ user, handler }) => {
             <h4 className='text-md text-primary-500 font-medium'>{ user.phone }</h4>
             <p className='text-sm text-secondary-400'>{ user.address }</p>
             <div className='flex flex-col md:flex-row items-center justify-end gap-5'>
-                <span className={ `text-sm px-3 ${ user.status === 0 ? 'bg-yellow-400/20 text-yellow-400' : user.status === 1 && 'bg-green-500/20 text-green-500' } rounded-full` }>
+                <span className={ `text-sm px-3 ${ user.status === 0 ? 'bg-yellow-400/20 text-yellow-400' : user.status === 1 ? 'bg-green-500/20 text-green-500' : user.status === 2 && 'bg-zinc-500/20 text-zinc-500' } rounded-full` }>
                     {
                         user.status == 0 ? "Inactive" :
-                        user.status == 1 && "Active"
+                        user.status == 1 ? "Active" :
+                        user.status == 2 && "Banned"
                     }
                 </span>
                 <div className='flex items-center justify-end gap-3 self-end md:self-auto'>
-                    <Button text={ user.status === 0 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler } id={ user._id }/>
-                    <Button text={ "Delete" } id={ user._id } handler={ handler.getDeleteModalHandler } />
+                    <Button text={ user.status === 0 || user.status === 2 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 || user.status === 2 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler } id={ user._id }/>
+                    <Button text={ "Ban" } id={ user._id } handler={ handler.getBanModalHandler } />
                 </div>
             </div>
         </div>
@@ -54,45 +57,9 @@ const UserItem = ({ user, handler }) => {
 const Users = () => {
 
     const [ role, setRole ] = useState(0)
+    const [ isLoading, setIsLoading ] = useState(true)
 
-    const [ users, setUsers ] = useState([
-        { 
-            _id: "8dshr3hff94tmaofd",
-            name: "John Rick 1",
-            email: "johnrick1@gmail.com",
-            phone: "+9234567890",
-            address: "House# 10, Street 2, Locality ABC, City ABC",
-            status: 1,
-            role: 1
-        },
-        { 
-            _id: "7w953mf0epffeafdsgasf",
-            name: "John Rick 2",
-            email: "johnrick2@gmail.com",
-            phone: "+9234567890",
-            address: "House# 10, Street 2, Locality ABC, City ABC",
-            status: 0,
-            role: 2
-        },
-        { 
-            _id: "523n62o602mfsfsagf",
-            name: "John Rick 3",
-            email: "johnrick3@gmail.com",
-            phone: "+9234567890",
-            address: "House# 10, Street 2, Locality ABC, City ABC",
-            status: 1,
-            role: 2
-        },
-        { 
-            _id: "16ijtwe0fse9f0dsfsa",
-            name: "John Rick 4",
-            email: "johnrick4@gmail.com",
-            phone: "+9234567890",
-            address: "House# 10, Street 2, Locality ABC, City ABC",
-            status: 0,
-            role: 3
-        },
-    ])
+    const [ users, setUsers ] = useState([])
 
     const [ displayUsers, setDisplayUsers ] = useState(users)
 
@@ -107,24 +74,25 @@ const Users = () => {
     }, [role])
 
     const [ children, setChildren ] = useState(null)
-    
+    const [ response, setResponse ] = useState({})
+        
     const getAddModalHandler = () => {
-        setChildren(<AddUser cancelHandler={ cancelHandler } />)
+        setChildren(<AddUser setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const getActiveModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<ActiveUser id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<ActiveUser id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
     
     const getInactiveModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<InactiveUser id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<InactiveUser id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
-    const getDeleteModalHandler = (e) => {
+    const getBanModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<DeleteUser id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<BanUser id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const cancelHandler = (e) => {
@@ -132,8 +100,33 @@ const Users = () => {
         setChildren(null)
     }
 
+    
+    const getAllUsers = async () => {
+        try {
+            const resp = await axiosInstance.get("/api/auth/getAll")
+            setUsers(resp.data)
+            setDisplayUsers(resp.data)
+
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
+    }
+
+    useEffect(() => {
+        getAllUsers()
+    }, [ response.message ])
+
     return (    
         <Fragment>
+            <Alert response={ response } />
             <Modal children={ children } />
             <section className='w-full'>
                 <nav className='w-full flex flex-col-reverse sm:flex-row items-center justify-between gap-4'>
@@ -149,7 +142,7 @@ const Users = () => {
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
                         displayUsers.map(( user, index ) => (
-                            <UserItem user={ user } handler={{ getActiveModalHandler, getInactiveModalHandler, getDeleteModalHandler }} key={ index } />
+                            <UserItem user={ user } handler={{ getActiveModalHandler, getInactiveModalHandler, getBanModalHandler }} key={ index } />
                         ))
                     }
                 </div>

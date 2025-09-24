@@ -1,15 +1,39 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
+import DashLoader from '../../components/admin/DashLoader'
+import axiosInstance from '../../../utils/axiosInstance'
 
-const InactiveUser = ({ id, cancelHandler }) => {
+const InactiveUser = ({ setResponse, id, cancelHandler }) => {
+
+    const [ isLoading, setIsLoading ] = useState(false)
 
     const inactiveHandler = async () => {
-        console.log("Call Inactive User API", id)
+        setIsLoading(true)
+        try {
+            const resp = await axiosInstance.put(`/api/auth/inactive/${ id }`)
+            setResponse({ message: resp.data })
+            cancelHandler()
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) {
+                if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: err.response?.statusText })                    
+            }
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     return (
         <Fragment>
+            { isLoading && <DashLoader /> }
             <ModalHeader title={ "Inactive User" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <p className='text-lg text-secondary-400 text-center'>Are you sure to mark user as inactive?</p>

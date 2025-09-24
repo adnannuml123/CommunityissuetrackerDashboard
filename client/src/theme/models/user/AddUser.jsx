@@ -2,13 +2,17 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
+import axiosInstance from '../../../utils/axiosInstance'
+import Alert from '../../components/Alert'
+import DashLoader from '../../components/admin/DashLoader'
 
-const AddUser = ({ cancelHandler }) => {
+const AddUser = ({ setResponse, cancelHandler }) => {
 
     const initValues = { name: "", email: "", phone: "", password: "", confirmPassword: "", address: "" }
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)
+    const [ isLoading, setIsLoading ] = useState(false)
 
     const inputHandler = (e) => {
         const { name, value } = e.target
@@ -40,16 +44,37 @@ const AddUser = ({ cancelHandler }) => {
     }
 
     const addUser = async () => {
-        console.log("Call Add User API")
-        setIsSubmit(false)
+        setIsLoading(true)
+        try {
+            const resp = await axiosInstance.post("/api/auth/registerAdmin", JSON.stringify(formValues))
+            setResponse({ message: resp.data })
+            cancelHandler()
+        } catch (err) {
+            if (err.response?.status == 400) {
+                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.data[0].msg })
+                else if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: err.response?.statusText  })
+            }
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsSubmit(false)
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     useEffect(() => {
-        if (Object.keys(formErrors).length == 0 && isSubmit) addUser()
+        if (Object.keys(formErrors).length === 0 && isSubmit) addUser()
     }, [ formErrors ])
 
     return (
         <Fragment>
+            { isLoading && <DashLoader /> }
             <ModalHeader title={ "Add Admin" } />
             <div className='flex flex-col items-start justify-start h-full w-full px-7 py-5'>
                 <div className='w-full flex flex-col sm:flex-row items-stretch justify-between gap-5 my-5'>
