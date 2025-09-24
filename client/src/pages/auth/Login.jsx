@@ -5,11 +5,14 @@ import { useEffect, useState } from 'react'
 import { MdLock, MdPerson } from 'react-icons/md'
 import axiosInstance from '../../utils/axiosInstance'
 import Alert from '../../theme/components/Alert'
+import { useContext } from 'react'
+import UserContext from '../../context/user/UserContext'
 
 const Login = () => {
 
     const navigate = useNavigate()
     const initValues = { email: "", password: "" }
+    const { setUser } = useContext(UserContext)
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)

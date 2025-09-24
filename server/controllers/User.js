@@ -17,6 +17,9 @@ router.get("/getInfo", getAuth, async (req, res) => {
         // Find by id
         const user = await User.findById(id).select("-password")
 
+        // If user doesn't exist
+        if (!user) return res.status(404).json("User doesn't exist")
+
         // Returning response to the client
         return res.status(200).json(user)
 
