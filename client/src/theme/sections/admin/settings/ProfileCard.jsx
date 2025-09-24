@@ -1,13 +1,9 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
+import UserContext from '../../../../context/user/UserContext'
 
 const ProfileCard = () => {
 
-    const [ user, setUser ] = useState({
-        name: "John Rick",
-        email: "johnrick1@gmail.com",
-        phone: "+92123456890",
-        address: "House# 10, Street# 2, Locality ABC, City ABC"
-    })
+    const { user } = useContext(UserContext)
 
     return (
         <div className='flex flex-col items-center justify-between bg-white rounded-[30px]'>

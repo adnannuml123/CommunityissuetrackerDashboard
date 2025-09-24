@@ -214,6 +214,18 @@ router.post("/login",
     }
 )
 
+// Logout User. Using "api/auth/logout". Login required
+router.post("/logout", getAuth, async (req, res) => {
+    try {
+        // Clearing Up Cookies
+        return res.setHeader('set-cookie', 'token=; Path=/; Max-Age=0').status(200).json("Logout Successfully !!")
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({ error: "Internal Server Error" })
+    }
+})
+
 // Update Profile. Using "api/auth/updateProfile". Login required
 router.put("/updateProfile",
     getAuth,
