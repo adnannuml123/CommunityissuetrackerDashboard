@@ -73,13 +73,13 @@ const Statistics = () => {
                 <h3 className='text-xl text-white'>Total Reports</h3>
                 <h2 className='text-4xl text-white font-semibold mt-3'>{ count?.totalReports && formatNumber(count.totalReports) }</h2>
                 <div className='flex items-stretch justify-between gap-5 mt-5 overflow-scroll'>
-                    <Stat heading={ "WASA" } count={ formatNumber(count.WASA) } />
+                    <Stat heading={ "WASA" } count={ count?.WASA && formatNumber(count.WASA) } />
                     <Divider />
-                    <Stat heading={ "IESCO" } count={ formatNumber(count.IESCO) } />
+                    <Stat heading={ "IESCO" } count={ count?.IESCO && formatNumber(count.IESCO) } />
                     <Divider />
-                    <Stat heading={ "Muncipality" } count={ formatNumber(count.Municipality) } />
+                    <Stat heading={ "Muncipality" } count={ count?.Municipality && formatNumber(count.Municipality) } />
                     <Divider />
-                    <Stat heading={ "Other" } count={ formatNumber(count.Other) } />
+                    <Stat heading={ "Other" } count={ count?.Other && formatNumber(count.Other) } />
                 </div>
             </div>
             <div className='w-full max-w-[400px] sm:max-w-screen bg-primary-500 p-10 rounded-[50px] '>
