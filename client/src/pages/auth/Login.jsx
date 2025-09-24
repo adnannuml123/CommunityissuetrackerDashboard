@@ -3,6 +3,8 @@ import Button from '../../theme/components/admin/Button'
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { MdLock, MdPerson } from 'react-icons/md'
+import axiosInstance from '../../utils/axiosInstance'
+import Alert from '../../theme/components/Alert'
 
 const Login = () => {
 
@@ -11,7 +13,7 @@ const Login = () => {
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)
-
+    const [ response, setResponse ] = useState({})
 
     const inputHandler = (e) => {
         const { name, value } = e.target
@@ -37,9 +39,24 @@ const Login = () => {
     }
 
     const loginHandler = async () => {
-        console.log("Login API Called")
-        if (formValues.email === "admin@gmail.com" && formValues.password === "admin") navigate("/auth/dashboard")
-        setIsSubmit(false)
+        try {
+            const resp = await axiosInstance.post("/api/auth/login", JSON.stringify(formValues))
+            navigate("/auth/dashboard")
+        } catch (err) {
+            if (err.response?.status == 400) {
+                if (Array.isArray(err.response?.status)) setResponse({ error: err.response?.status[0].msg })
+                else if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: "Bad Request" })
+            }
+            else if (err.response?.status == 404) setResponse({ error: err.response?.data })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsSubmit(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     useEffect(() => {
@@ -48,6 +65,7 @@ const Login = () => {
 
     return (
         <main className='h-[100dvh] w-full flex items-center justify-center '>
+            <Alert response={ response } />
             <div className='flex flex-col items-center justify-center bg-white border-5 border-white p-9 rounded-xl min-w-1/2 lg:min-w-1/3 xl:min-w-1/4 max-w-[90vw] max-h-[90vh] drop-shadow-2xl overflow-hidden'>
                 <div className='relative pt-10'>
                     <div className='absolute z-0 bg-blue-500 h-50 w-50 rounded-full -translate-y-[125%] blur-[100px]' />
