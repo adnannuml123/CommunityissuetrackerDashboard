@@ -1,8 +1,9 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import { MdDashboard, MdNewspaper, MdOutlineDashboard } from 'react-icons/md'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Dashboard, Logout, Reports, Settings, Users } from '../../../assets/CustomIcons'
 import UserContext from '../../../context/user/UserContext'
+import axiosInstance from '../../../utils/axiosInstance'
 
 const ListItem = ({ icon, redirect }) => {
     
@@ -23,7 +24,27 @@ const ListItem = ({ icon, redirect }) => {
 
 const Sidebar = () => {
 
-    const { user } = useContext(UserContext)
+    const { user } = useContext(UserContext)        
+    const [ response, setResponse ] = useState({})
+    const navigate = useNavigate()
+
+    const logoutHandler = async (e) => {
+        e.preventDefault()
+        try {
+            const resp = await axiosInstance.post("/api/auth/logout")
+            navigate('/')
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: err.response?.statusText  })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
+    }
 
     return (
         <aside className='flex flex-col items-center justify-between w-full md:w-auto h-auto md:h-[100dvh] bg-primary-500 py-3 md:py-10'>
@@ -45,10 +66,10 @@ const Sidebar = () => {
                 </nav>
             </div>
             <div className='hidden md:flex flex-col items-center justify-center gap-5'>
-                <div className='h-[60px] w-[60px] bg-white rounded-xl overflow-hidden border-4 border-white'>
-                    <img src={ "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg" } alt="user-profile-picture" className='h-full w-full object-cover'  />                    
-                </div>
-                <span className='w-6 h-6 flex items-center justify-center fill-secondary-300/30'><Logout /></span>
+                <Link to={ "/auth/dashboard/settings" } className='h-[60px] w-[60px] bg-white rounded-xl overflow-hidden border-4 border-white' >
+                    <img src={ "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg" } alt="user-profile-picture" className='h-full w-full object-cover pointer-events-none'  />                    
+                </Link>
+                <span className='w-6 h-6 flex items-center justify-center fill-secondary-300/30 cursor-pointer' onClick={ logoutHandler } ><Logout /></span>
             </div>
         </aside>
     )
