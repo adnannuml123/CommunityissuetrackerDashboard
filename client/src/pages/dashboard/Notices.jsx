@@ -10,6 +10,9 @@ import AddNotice from '../../theme/models/notice/AddNotice'
 import ActiveNotice from '../../theme/models/notice/ActiveNotice'
 import InactiveNotice from '../../theme/models/notice/InactiveNotice'
 import UpdateNotice from '../../theme/models/notice/UpdateNotice'
+import axiosInstance from '../../utils/axiosInstance'
+import DashLoader from '../../theme/components/admin/DashLoader'
+import Alert from '../../theme/components/Alert'
 
 const NavItem = ({ index, text, handler, currentItem }) => {
 
@@ -53,51 +56,64 @@ const NoticeItem = ({ notice, handler }) => {
 const Notices = () => {
 
     const [ item, setItem ] = useState(0)
+    const [ isLoading, setIsLoading ] = useState(true)
 
-    const [ notices, setNotices ] = useState([
-        { 
-            _id: "8dshr3hff94tmaofd",
-            title: "WASA unavailabe to handle issues", 
-            description: "WASA not available",
-            isActive: true
-        },
-        { 
-            _id: "7w953mf0epffeafdsgasf",
-            title: "IESCO issues will be delayed", 
-            description: "Due to some on-goind maintenance",
-            isActive: false
-        }
-    ])
+    const [ notices, setNotices ] = useState([])
 
     const [ children, setChildren ] = useState(null)
+    const [ response, setResponse ] = useState({})
     
     const getAddModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<AddNotice id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<AddNotice id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
     
     const getActiveModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<ActiveNotice id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<ActiveNotice id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const getInactiveModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<InactiveNotice id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<InactiveNotice id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
     
     const getUpdateModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<UpdateNotice id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<UpdateNotice id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const cancelHandler = (e) => {
-        e.preventDefault()
+        if (e) e.preventDefault()
         setChildren(null)
     }
+    
+    const getAllNotices = async () => {
+        try {
+            const resp = await axiosInstance.get("/api/notice/getAll")
+            setNotices(resp.data)
+
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
+    }
+
+    useEffect(() => {
+        getAllNotices()
+    }, [ response.message ])
 
     return (    
+        isLoading ? <DashLoader /> :
         <Fragment>
+            <Alert response={ response } />
             <Modal children={ children } />
             <section className='w-full'>
                 <nav className='w-full flex flex-col-reverse sm:flex-row items-center justify-between gap-4'>

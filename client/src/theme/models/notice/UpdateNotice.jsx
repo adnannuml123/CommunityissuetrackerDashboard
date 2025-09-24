@@ -2,13 +2,16 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
+import axiosInstance from '../../../utils/axiosInstance'
+import DashLoader from '../../components/admin/DashLoader'
 
-const UpdateNotice = ({ id, cancelHandler }) => {
+const UpdateNotice = ({ setResponse, id, cancelHandler }) => {
 
     const initValues = { title: "", description: "" }
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)
+    const [ isLoading, setIsLoading ] = useState(true)
 
     const inputHandler = (e) => {
         const { name, value } = e.target
@@ -32,13 +35,53 @@ const UpdateNotice = ({ id, cancelHandler }) => {
         return errors
     }
 
-    const getNoticeById = async () => {
-        console.log("Call Get by Id Notice API", id)
+    const getNoticeById = async () => {        
+        setIsLoading(true)
+        try {
+            const resp = await axiosInstance.get(`/api/notice/getOne/${ id }`)
+            setFormValues({ ...resp.data })
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) {
+                if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: err.response?.statusText })
+            }
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     const updateNotice = async () => {
-        console.log("Call Update by Id Notice API")
-        setIsSubmit(false)
+        setIsLoading(true)
+        try {
+            const resp = await axiosInstance.put(`/api/notice/update/${ id }`, JSON.stringify(formValues))
+            setResponse({ message: resp.data })
+            cancelHandler()
+        } catch (err) {
+            if (err.response?.status == 400) {
+                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.data[0].msg })
+                else setResponse({ error: err.response?.statusText  })
+            }
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) {
+                if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: err.response?.statusText })
+            }
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsSubmit(false)
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     useEffect(() => {
@@ -51,6 +94,7 @@ const UpdateNotice = ({ id, cancelHandler }) => {
 
     return (
         <Fragment>
+            { isLoading && <DashLoader /> }
             <ModalHeader title={ "Update Notice" } />
             <div className='flex flex-col items-start justify-start h-full w-full px-7 py-5 gap-5'>
                 <FormField label={ "Title" } name={ "title" } id={ "title" } type={ "email" } fieldType={ "input" } value={ formValues.title } error={ formErrors.title } handler={ inputHandler } isRequired={ true } />

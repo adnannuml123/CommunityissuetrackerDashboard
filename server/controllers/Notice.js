@@ -11,7 +11,7 @@ router.get("/getAll", getAuth, async (req, res) => {
         if (req.user.role != 1) return res.status(401).json("Not authorized to access")
 
         // Find all 
-        const notices = await Notice.find({ isActive: 1 }).sort({ createdAt: -1 })
+        const notices = await Notice.find().sort({ createdAt: -1 })
 
         // Return response to the client
         return res.status(200).json(notices)
@@ -51,6 +51,9 @@ router.get("/getOne/:id", getAuth, async (req, res) => {
 
         // Find one by id 
         const notice = await Notice.findById(id)
+
+        // If notice doesn't exists 
+        if (!notice) return res.status(404).json("Notice doesn't exists")
 
         // Return response to the client
         return res.status(200).json(notice)
@@ -126,7 +129,10 @@ router.put("/update/:id",
             if (description) updatedNotice.description = description
 
             // Find by id and update
-            await Notice.findByIdAndUpdate(id, { $set: updatedNotice }, { $new: true } )
+            const notice = await Notice.findByIdAndUpdate(id, { $set: updatedNotice }, { $new: true } )
+
+            // If notice doesn't exists 
+            if (!notice) return res.status(404).json("Notice doesn't exists")
 
             // Return response to the client
             return res.status(200).json("Notice updated successfully !!")
@@ -142,13 +148,7 @@ router.put("/update/:id",
 router.put("/active/:id",
     getAuth, 
     async (req, res) => {
-        try {
-            // Get errors from request
-            const errors = validationResult(req)
-
-            // Check if errors exists return array
-            if (!errors.isEmpty()) return res.status(400).json( errors.array() )
-            
+        try {            
             // If not an admin
             if (req.user.role != 1) return res.status(401).json("Not authorized to access")
 
@@ -158,7 +158,10 @@ router.put("/active/:id",
             const activeNotice = { isActive: 1 }
 
             // Find by id and update
-            await Notice.findByIdAndUpdate(id, { $set: activeNotice }, { $new: true } )
+            const notice = await Notice.findByIdAndUpdate(id, { $set: activeNotice }, { $new: true } )
+
+            // If notice doesn't exists 
+            if (!notice) return res.status(404).json("Notice doesn't exists")
 
             // Return response to the client
             return res.status(200).json("Notice active successfully !!")
@@ -174,13 +177,7 @@ router.put("/active/:id",
 router.put("/inactive/:id",
     getAuth, 
     async (req, res) => {
-        try {
-            // Get errors from request
-            const errors = validationResult(req)
-
-            // Check if errors exists return array
-            if (!errors.isEmpty()) return res.status(400).json( errors.array() )
-            
+        try {            
             // If not an admin
             if (req.user.role != 1) return res.status(401).json("Not authorized to access")
 
@@ -190,7 +187,10 @@ router.put("/inactive/:id",
             const inActiveNotice = { isActive: 0 }
 
             // Find by id and update
-            await Notice.findByIdAndUpdate(id, { $set: inActiveNotice }, { $new: true } )
+            const notice = await Notice.findByIdAndUpdate(id, { $set: inActiveNotice }, { $new: true } )
+
+            // If notice doesn't exists 
+            if (!notice) return res.status(404).json("Notice doesn't exists")
 
             // Return response to the client
             return res.status(200).json("Notice inactive successfully !!")
