@@ -71,7 +71,7 @@ const Statistics = () => {
             <Alert response={ response } />
             <div className='w-full bg-linear-to-r from-secondary-600 to-secondary-700 p-10 rounded-[50px]'>
                 <h3 className='text-xl text-white'>Total Reports</h3>
-                <h2 className='text-4xl text-white font-semibold mt-3'>{ formatNumber(count.totalReports) }</h2>
+                <h2 className='text-4xl text-white font-semibold mt-3'>{ count?.totalReports && formatNumber(count.totalReports) }</h2>
                 <div className='flex items-stretch justify-between gap-5 mt-5 overflow-scroll'>
                     <Stat heading={ "WASA" } count={ formatNumber(count.WASA) } />
                     <Divider />

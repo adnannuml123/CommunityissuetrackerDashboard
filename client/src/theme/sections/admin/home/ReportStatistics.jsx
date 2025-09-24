@@ -25,25 +25,7 @@ const ReportStatistics = () => {
     const [ isLoading, setIsLoading ] = useState(true)
     const [ response, setResponse ] = useState({})
 
-    const [ data, setData ] = useState({
-        statistics: [
-            { count: 15, day: "7" },
-            { count: 17, day: "8" },
-            { count: 9, day: "9" },
-            { count: 5, day: "10" },
-            { count: 17, day: "11" },
-            { count: 25, day: "12" },
-            { count: 7, day: "13" },
-            { count: 9, day: "14" },
-            { count: 40, day: "15" },
-            { count: 35, day: "16" },
-            { count: 28, day: "17" },
-            { count: 18, day: "18" },
-            { count: 6, day: "19" },
-            { count: 16, day: "20" },
-        ],
-        totalReports: 100
-    })
+    const [ data, setData ] = useState({})
 
     const [maxCount, setMaxCount] = useState(0)
 
