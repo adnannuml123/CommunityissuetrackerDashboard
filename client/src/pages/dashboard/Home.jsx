@@ -6,6 +6,7 @@ import ProgressSection from '../../theme/sections/admin/home/ProgressSection'
 import DashLoader from '../../theme/components/admin/DashLoader'
 import axiosInstance from '../../utils/axiosInstance'
 import { formatNumber, countProgress } from '../../utils/helper'
+import Alert from '../../theme/components/Alert'
 
 const Home = () => {
 
@@ -58,6 +59,7 @@ const Home = () => {
 
     return (
         <section className='flex flex-col xl:flex-row items-start justify-start w-full gap-8'>
+            <Alert response={ response } />
             <div className='w-full 2xl:w-[55%] flex flex-col items-start justify-start gap-8'>  
                 <Statistics />
                 <PendingReports />

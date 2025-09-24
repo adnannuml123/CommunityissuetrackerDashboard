@@ -6,6 +6,9 @@ import Modal from '../../theme/components/admin/modal/Modal'
 import AssignTeam from '../../theme/models/report/AssignTeam'
 import ForwardReport from '../../theme/models/report/ForwardReport'
 import CompleteReport from '../../theme/models/report/CompleteReport'
+import axiosInstance from '../../utils/axiosInstance'
+import Alert from '../../theme/components/Alert'
+import DashLoader from '../../theme/components/admin/DashLoader'
 
 const NavItem = ({ index, text, handler, currentItem }) => {
 
@@ -63,75 +66,9 @@ const ReportItem = ({ report, handler }) => {
 const Reports = () => {
 
     const [ item, setItem ] = useState(0)
+    const [ isLoading, setIsLoading ] = useState(true)
 
-    const [ reports, setReports ] = useState([
-        { 
-            _id: "8dshr3hff94tmaofd",
-            title: "Water supply disruption in Block A", 
-            description: "No water supply for the last 3 days in our area", 
-            category: "WASA", 
-            subCategory: "Leakage", 
-            priority: "High", 
-            status: [ 
-                { statusType: "Pending" },
-                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
-                { statusType: "In-Progress", description: "Issue is assigned to the local Team C" },
-                { statusType: "Resolved", description: "Issue has been resolved" },
-            ], 
-            reporter: { name: "John Rick" } 
-        },
-        { 
-            _id: "7w953mf0epffeafdsgasf",
-            title: "Street lights not working", 
-            description: "Main road street light have been off for a week",
-            category: "IESCO",
-            subCategory: "Street Lights",
-            priority: "Medium",
-            status: [
-                { statusType: "Pending" },
-                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
-                { statusType: "In-Progress", description: "Issue is assigned to the local Team C" },
-            ],
-            reporter: { name: "John Rick" } },
-        {
-            _id: "523n62o602mfsfsagf",
-            title: "Power outage issue",
-            description: "Frequent power cuts in our locality",
-            category: "Municipality",
-            subCategory: "Electricity",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending" },
-                { statusType: "Forwarded", description: "Report forwarded to the concerned department" },
-            ],
-            reporter: { name: "John Rick" } 
-        },
-        {
-            _id: "16ijtwe0fse9f0dsfsa",
-            title: "Water supply disruption in Block A",
-            description: "No water supply for the last 3 days in our area",
-            category: "Other",
-            subCategory: "Leakage",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending" }
-            ],
-            reporter: { name: "John Rick" } 
-        },
-        { 
-            _id: "f8asf9a2412r251",
-            title: "Water supply disruption in Block A",
-            description: "No water supply for the last 3 days in our area",
-            category: "Other",
-            subCategory: "Leakage",
-            priority: "Low",
-            status: [ 
-                { statusType: "Pending", description: "" },
-                { statusType: "Forwarded", description: "Report forwarded to the concerned department" }
-            ],
-            reporter: { name: "John Rick" }
-        }
-    ])
+    const [ reports, setReports ] = useState([])
 
     const [ displayReports, setDisplayReports ] = useState(reports)
 
@@ -149,30 +86,56 @@ const Reports = () => {
     }, [item])
 
     const [ children, setChildren ] = useState(null)
+    const [ response, setResponse ] = useState({})
     
     const getForwardModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<ForwardReport id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<ForwardReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const getAssignModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<AssignTeam id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<AssignTeam id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
     
     const getCompleteModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<CompleteReport id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<CompleteReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const cancelHandler = (e) => {
-        e.preventDefault()
+        if (e) e.preventDefault()
         setChildren(null)
     }
 
+    const getAllReports = async () => {
+        try {
+            const resp = await axiosInstance.get("/api/report/getAll")
+            setReports(resp.data)
+            setDisplayReports(resp.data)
+
+        } catch (err) {
+            if (err.response?.status == 400) setResponse({ error: "Bad Request" })
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
+    }
+
+    useEffect(() => {
+        getAllReports()
+    }, [ response ])
+
     return (    
+        isLoading ? <DashLoader /> :
         <Fragment>
             <Modal children={ children } />
+            <Alert response={ response } />
             <section className='w-full'>
                 <nav>
                     <ul className='flex items-center justify-start gap-2 overflow-scroll'>
@@ -185,9 +148,10 @@ const Reports = () => {
                 </nav>
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
-                        displayReports.map(( report, index ) => (
+                        displayReports.length > 0 ? displayReports.map(( report, index ) => (
                             <ReportItem report={ report } handler={{ getForwardModalHandler, getAssignModalHandler, getCompleteModalHandler }} key={ index } />
-                        ))
+                        )) :
+                        <p className='text-center text-secondary-400 mx-auto'>No Pending Reports Found</p>
                     }
                 </div>
             </section>

@@ -2,13 +2,17 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
+import DashLoader from '../../components/admin/DashLoader'
+import Alert from '../../components/Alert'
+import axiosInstance from '../../../utils/axiosInstance'
 
-const AssignTeam = ({ id, cancelHandler }) => {
+const AssignTeam = ({ setResponse, id, cancelHandler }) => {
 
     const initValues = { description: "" }
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)
+    const [ isLoading, setIsLoading ] = useState(false)
 
     const inputHandler = (e) => {
         const { name, value } = e.target
@@ -31,8 +35,30 @@ const AssignTeam = ({ id, cancelHandler }) => {
     }
 
     const assignTeam = async () => {
-        console.log("Call Assign Team API", id)
-        setIsSubmit(false)
+        setIsLoading(true)
+        try {
+            const resp = await axiosInstance.put(`/api/report/assignTeam/${ id }`, JSON.stringify(formValues))
+            setResponse({ message: resp.data })
+            cancelHandler()
+        } catch (err) {
+            if (err.response?.status == 400) {
+                if (Array.isArray(err.response?.data)) setResponse({ error: err.response?.status[0].msg })
+                else setResponse({ error: "Bad Request" })
+            }
+            else if (err.response?.status == 401) setResponse({ error: err.response?.statusText })
+            else if (err.response?.status == 404) {
+                if (err.response?.data) setResponse({ error: err.response?.data })
+                else setResponse({ error: err.response?.statusText })                    
+            }
+            else if (err.response?.status == 500) setResponse({ error: err.response?.statusText })
+            else setResponse({ error: err.response?.statusText })
+        } finally {
+            setIsLoading(false)
+            setIsSubmit(false)
+            setTimeout(() => {
+                setResponse({})
+            }, 3000)
+        }
     }
 
     useEffect(() => {
@@ -41,6 +67,7 @@ const AssignTeam = ({ id, cancelHandler }) => {
 
     return (
         <Fragment>
+            { isLoading && <DashLoader /> }
             <ModalHeader title={ "Assign Team" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <FormField label={ "Status Description" } name={ "description" } id={ "description" } fieldType={ "textarea" } value={ formValues.description } error={ formErrors.description } handler={ inputHandler } />

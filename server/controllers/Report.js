@@ -376,6 +376,9 @@ router.put("/forward/:id", getAuth, async (req, res) => {
         // Find by id and update report to forwarded
         const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
 
+        // If report doesn't exists
+        if (!report) return res.status(404).json("Report doesn't exists")
+
         // Returning response to the client
         return res.status(200).json("Report forwarded successfully")
 
@@ -405,6 +408,9 @@ router.put("/assignTeam/:id", getAuth, async (req, res) => {
         // Find by id and update report to in-progress
         const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
 
+        // If report doesn't exists
+        if (!report) return res.status(404).json("Report doesn't exists")
+
         // Returning response to the client
         return res.status(200).json("Team assigned successfully")
 
@@ -432,6 +438,9 @@ router.put("/complete/:id", getAuth, async (req, res) => {
         // Find by id and update report to complete
         const report = await Report.findByIdAndUpdate(id, { $push: { status: newStatus }, $set: { currentStatus: newStatus.statusType } }, { $new: true })
 
+        // If report doesn't exists
+        if (!report) return res.status(404).json("Report doesn't exists")
+            
         // Returning response to the client
         return res.status(200).json("Issue resolved successfully")
 
