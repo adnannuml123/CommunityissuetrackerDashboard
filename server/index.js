@@ -15,7 +15,8 @@ const port = process.env.port
 
 // Origin Allowed to Access Backend
 const allowedOrigins = [
-    process.env.CLIENT_URL
+    process.env.CLIENT_URL,
+    "https://community-issues-tracker.vercel.app"
 ]
 
 const corsOptions = {
