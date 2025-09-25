@@ -1,8 +1,5 @@
 import { Fragment } from 'react'
 import { useEffect, useState } from 'react'
-import { IESCO, Municipality, Other, WASA } from '../../../../assets/CustomIcons'
-import Button from '../../../components/admin/Button'
-import { getLastStatus } from '../../../../utils/helper'
 import ForwardReport from '../../../models/report/ForwardReport'
 import Modal from '../../../components/admin/modal/Modal'
 import axiosInstance from '../../../../utils/axiosInstance'
@@ -38,7 +35,7 @@ const PendingReports = () => {
 
     useEffect(() => {
         getPendingReports()
-    }, [])
+    }, [ response.message ])
 
     const [ displayReports, setDisplayReports ] = useState(reports)
 
@@ -60,11 +57,11 @@ const PendingReports = () => {
     
     const getForwardModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<ForwardReport id={ id } cancelHandler={ cancelHandler } />)
+        setChildren(<ForwardReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
     const cancelHandler = (e) => {
-        e.preventDefault()
+        if (e) e.preventDefault()
         setChildren(null)
     }
 

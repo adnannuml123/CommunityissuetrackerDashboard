@@ -7,6 +7,7 @@ import axiosInstance from '../../utils/axiosInstance'
 import Alert from '../../theme/components/Alert'
 import { useContext } from 'react'
 import UserContext from '../../context/user/UserContext'
+import Loader from '../../theme/components/Loader'
 
 const Login = () => {
 
@@ -16,6 +17,7 @@ const Login = () => {
     const [ formValues, setFormValues ] = useState({ ...initValues })
     const [ formErrors, setFormErrors ] = useState({})
     const [ isSubmit, setIsSubmit ] = useState(false)
+    const [ isLoading, setIsLoading ] = useState(false)
     const [ response, setResponse ] = useState({})
 
     const inputHandler = (e) => {
@@ -42,6 +44,7 @@ const Login = () => {
     }
 
     const loginHandler = async () => {
+        setIsLoading(true)
         try {
             const resp = await axiosInstance.post("/api/auth/login", JSON.stringify(formValues))
             navigate("/auth/dashboard")
@@ -56,6 +59,7 @@ const Login = () => {
             else setResponse({ error: err.response?.statusText })
         } finally {
             setIsSubmit(false)
+            setIsLoading(false)
             setTimeout(() => {
                 setResponse({})
             }, 3000)
@@ -68,6 +72,7 @@ const Login = () => {
 
     return (
         <main className='h-[100dvh] w-full flex items-center justify-center '>
+            { isLoading && <Loader message={ "Loading your experience..." } /> }
             <Alert response={ response } />
             <div className='flex flex-col items-center justify-center bg-white border-5 border-white p-9 rounded-xl min-w-1/2 lg:min-w-1/3 xl:min-w-1/4 max-w-[90vw] max-h-[90vh] drop-shadow-2xl overflow-hidden'>
                 <div className='relative pt-10'>

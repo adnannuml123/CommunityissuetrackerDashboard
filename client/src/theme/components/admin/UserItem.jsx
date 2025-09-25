@@ -26,7 +26,7 @@ const UserItem = ({ user, handler }) => {
                 </span>
                 <div className='flex items-center justify-end gap-3 self-end md:self-auto'>
                     <Button text={ user.status === 0 || user.status === 2 ? "Active" : user.status === 1 && "Inactive" } handler={ user.status === 0 || user.status === 2 ? handler.getActiveModalHandler : user.status === 1 && handler.getInactiveModalHandler } id={ user._id }/>
-                    <Button text={ "Ban" } id={ user._id } handler={ handler.getBanModalHandler } />
+                    { user.status !== 2 && <Button text={ "Ban" } id={ user._id } handler={ handler.getBanModalHandler } /> }
                 </div>
             </div>
         </div>

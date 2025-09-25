@@ -1,4 +1,3 @@
-import React from 'react'
 import { IESCO, Municipality, Other, WASA } from '../../../assets/CustomIcons'
 import { getLastStatus } from '../../../utils/helper'
 import Button from './Button'
@@ -28,7 +27,15 @@ const ReportItem = ({ report, handler, isPending }) => {
                 <span className={ `text-sm px-3 ${ report.currentStatus === "Pending" ? 'bg-yellow-400/20 text-yellow-400' : report.currentStatus === "Forwarded" ? 'bg-blue-600/15 text-blue-600' : report.currentStatus === "In-Progress" ? 'bg-zinc-400/20 text-zinc-500' : report.currentStatus === "Resolved" && 'bg-green-500/15 text-green-500' } rounded-full` }>{ report.currentStatus }</span>
                 <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
                 <div className='self-end md:self-auto'>
-                    <Button text={ "Forward" } id={ report._id } handler={ handler.getForwardModalHandler } />
+                    {
+                        report.currentStatus === "Pending" ? 
+                        <Button text={ "Forward" } id={ report._id } handler={ handler.getForwardModalHandler } /> :
+                        report.currentStatus === "Forwarded" ? 
+                        <Button text={ "Assign" } id={ report._id } handler={ handler.getAssignModalHandler } /> :
+                        report.currentStatus === "In-Progress" &&
+                        <Button text={ "Complete" } id={ report._id } handler={ handler.getCompleteModalHandler } />
+                        
+                    }
                 </div>
             </div>
         </div>

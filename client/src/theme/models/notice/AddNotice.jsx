@@ -2,8 +2,8 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
-import DashLoader from '../../components/admin/DashLoader'
 import axiosInstance from '../../../utils/axiosInstance'
+import Loader from '../../components/Loader'
 
 const AddNotice = ({ setResponse, cancelHandler }) => {
 
@@ -65,7 +65,7 @@ const AddNotice = ({ setResponse, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Adding a new notice..." } /> }
             <ModalHeader title={ "Add Notice" } />
             <div className='flex flex-col items-start justify-start h-full w-full px-7 py-5 gap-5'>
                 <FormField label={ "Title" } name={ "title" } id={ "title" } type={ "email" } fieldType={ "input" } value={ formValues.title } error={ formErrors.title } handler={ inputHandler } isRequired={ true } />

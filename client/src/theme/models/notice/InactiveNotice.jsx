@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
 import axiosInstance from '../../../utils/axiosInstance'
-import DashLoader from '../../components/admin/DashLoader'
+import Loader from '../../components/Loader'
 
 const InactiveNotice = ({ setResponse, id, cancelHandler }) => {
 
@@ -33,7 +33,7 @@ const InactiveNotice = ({ setResponse, id, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Inactivating a notice..." } /> }
             <ModalHeader title={ "Inactive Notice" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <p className='text-lg text-secondary-400 text-center'>Are you sure to mark notice as inactive?</p>

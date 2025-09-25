@@ -1,8 +1,8 @@
 import { Fragment, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
-import DashLoader from '../../components/admin/DashLoader'
 import axiosInstance from '../../../utils/axiosInstance'
+import Loader from '../../components/Loader'
 
 const ActiveUser = ({ setResponse, id, cancelHandler }) => {
 
@@ -33,7 +33,7 @@ const ActiveUser = ({ setResponse, id, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Activating a user..." }  /> }
             <ModalHeader title={ "Active User" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <p className='text-lg text-secondary-400 text-center'>Are you sure to mark user as active?</p>

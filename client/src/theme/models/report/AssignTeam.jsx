@@ -2,9 +2,8 @@ import { Fragment, useEffect, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
-import DashLoader from '../../components/admin/DashLoader'
-import Alert from '../../components/Alert'
 import axiosInstance from '../../../utils/axiosInstance'
+import Loader from '../../components/Loader'
 
 const AssignTeam = ({ setResponse, id, cancelHandler }) => {
 
@@ -67,7 +66,7 @@ const AssignTeam = ({ setResponse, id, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Assigning team to your issue..." } /> }
             <ModalHeader title={ "Assign Team" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <FormField label={ "Status Description" } name={ "description" } id={ "description" } fieldType={ "textarea" } value={ formValues.description } error={ formErrors.description } handler={ inputHandler } />

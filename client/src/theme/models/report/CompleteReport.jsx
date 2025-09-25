@@ -1,9 +1,8 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
-import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
-import DashLoader from '../../components/admin/DashLoader'
 import axiosInstance from '../../../utils/axiosInstance'
+import Loader from '../../components/Loader'
 
 const CompleteReport = ({ setResponse, id, cancelHandler }) => {
 
@@ -34,7 +33,7 @@ const CompleteReport = ({ setResponse, id, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Resolving your issue..." } /> }
             <ModalHeader title={ "Complete Report" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <p className='text-lg text-secondary-400 text-center'>Are you sure to mark report/issue as completed?</p>

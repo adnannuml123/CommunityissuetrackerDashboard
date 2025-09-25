@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import ModalHeader from '../../components/admin/modal/ModalHeader'
 import Button from '../../components/admin/Button'
 import axiosInstance from '../../../utils/axiosInstance'
-import DashLoader from '../../components/admin/DashLoader'
+import Loader from '../../components/Loader'
 
 const BanUser = ({ setResponse, id, cancelHandler }) => {
 
@@ -33,7 +33,7 @@ const BanUser = ({ setResponse, id, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Banning a user..." } /> }
             <ModalHeader title={ "Ban User" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <p className='text-lg text-secondary-400 text-center'>Are you sure to ban user?</p>

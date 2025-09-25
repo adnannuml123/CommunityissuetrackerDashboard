@@ -3,8 +3,7 @@ import ModalHeader from '../../components/admin/modal/ModalHeader'
 import FormField from '../../components/admin/FormField'
 import Button from '../../components/admin/Button'
 import axiosInstance from '../../../utils/axiosInstance'
-import Alert from '../../components/Alert'
-import DashLoader from '../../components/admin/DashLoader'
+import Loader from '../../components/Loader'
 
 const AddUser = ({ setResponse, cancelHandler }) => {
 
@@ -74,7 +73,7 @@ const AddUser = ({ setResponse, cancelHandler }) => {
 
     return (
         <Fragment>
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Adding a new admin..." } /> }
             <ModalHeader title={ "Add Admin" } />
             <div className='flex flex-col items-start justify-start h-full w-full px-7 py-5'>
                 <div className='w-full flex flex-col sm:flex-row items-stretch justify-between gap-5 my-5'>

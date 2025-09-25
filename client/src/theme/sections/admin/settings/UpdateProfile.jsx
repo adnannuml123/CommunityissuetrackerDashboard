@@ -1,10 +1,10 @@
-import React, { Fragment, use, useContext, useEffect, useState } from 'react'
+import { Fragment, useContext, useEffect, useState } from 'react'
 import FormField from '../../../components/admin/FormField'
 import Button from '../../../components/admin/Button'
 import UserContext from '../../../../context/user/UserContext'
 import axiosInstance from '../../../../utils/axiosInstance'
-import DashLoader from '../../../components/admin/DashLoader'
 import Alert from '../../../components/Alert'
+import Loader from '../../../components/Loader'
 
 const UpdateProfile = () => {
 
@@ -80,7 +80,7 @@ const UpdateProfile = () => {
     return (
         <Fragment>
             <Alert response={ response } />
-            { isLoading && <DashLoader /> }
+            { isLoading && <Loader message={ "Updating your profile..." } /> }
             <div className='flex flex-col w-full items-start justify-between bg-white rounded-[30px] p-9'>
                 <h4 className='text-xl text-primary-500 mb-2 font-medium'>Update Profile</h4>
                 <form action="" className='w-full mt-2'>
