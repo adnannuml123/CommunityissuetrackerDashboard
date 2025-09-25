@@ -1,4 +1,3 @@
-import React from 'react'
 import { FaGooglePlay, FaApple } from "react-icons/fa"
 import MobileMockup from '/images/mobile-mockup.png'
 import SecondaryButton from '../../components/client/SecondaryButton'

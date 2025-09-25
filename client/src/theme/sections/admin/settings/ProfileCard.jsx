@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useContext } from 'react'
 import UserContext from '../../../../context/user/UserContext'
 
 const ProfileCard = () => {

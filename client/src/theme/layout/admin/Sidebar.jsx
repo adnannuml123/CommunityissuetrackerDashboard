@@ -1,5 +1,5 @@
-import React, { useContext, useState } from 'react'
-import { MdDashboard, MdNewspaper, MdOutlineDashboard } from 'react-icons/md'
+import { useContext, useState } from 'react'
+import { MdNewspaper } from 'react-icons/md'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Dashboard, Logout, Reports, Settings, Users } from '../../../assets/CustomIcons'
 import UserContext from '../../../context/user/UserContext'

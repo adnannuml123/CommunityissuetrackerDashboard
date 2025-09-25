@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Logout } from '../../../assets/CustomIcons'
 import axiosInstance from '../../../utils/axiosInstance'
 import { useNavigate } from 'react-router-dom'

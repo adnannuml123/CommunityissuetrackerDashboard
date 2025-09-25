@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axiosInstance from '../../../../utils/axiosInstance'
 import DashLoader from '../../../components/admin/DashLoader'
 import { formatNumber } from '../../../../utils/helper'

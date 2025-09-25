@@ -1,4 +1,3 @@
-import React from 'react'
 import ProfileCard from '../../theme/sections/admin/settings/ProfileCard'
 import UpdateProfile from '../../theme/sections/admin/settings/UpdateProfile'
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import Statistics from '../../theme/sections/admin/home/Statistics'
 import PendingReports from '../../theme/sections/admin/home/PendingReports'
 import ReportStatistics from '../../theme/sections/admin/home/ReportStatistics'

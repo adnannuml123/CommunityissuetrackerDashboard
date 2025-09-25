@@ -1,4 +1,4 @@
-import { FaCheckCircle, FaClipboardCheck } from "react-icons/fa";
+import { FaClipboardCheck } from "react-icons/fa";
 
 const WhyChooseUs = () => {
 

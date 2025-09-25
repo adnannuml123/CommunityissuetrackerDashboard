@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import SecondaryButton from '../../components/client/SecondaryButton'
 import { MdDownload } from 'react-icons/md'

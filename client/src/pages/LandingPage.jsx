@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import HeroSection from '../theme/sections/client/HeroSection'
 import WhyChooseUs from '../theme/sections/client/WhyChooseUs'
 import DownloadApp from '../theme/sections/client/DownloadApp'

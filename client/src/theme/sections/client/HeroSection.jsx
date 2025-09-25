@@ -1,7 +1,4 @@
-import React from 'react'
 import Header from '../../layout/client/Header'
-import { FaArrowRight } from 'react-icons/fa'
-import Background from '/images/backgrounds/bg-01.jpg'
 import MobileMockup from '/images/mobile-mockup.png'
 import PrimaryButton from '../../components/client/PrimaryButton'
 import { MdArrowRightAlt } from 'react-icons/md'
