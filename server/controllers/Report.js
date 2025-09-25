@@ -11,7 +11,9 @@ router.get("/getAll", getAuth, async (req, res) => {
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
         // Get all reports
-        const reports = await Report.find({ isActive: 1 }).sort({ createdAt: -1 })
+        const reports = await Report.find({ isActive: 1 })
+            .populate('reporter', 'name')
+            .sort({ createdAt: -1 })
 
         // Returning response to the client
         return res.status(200).json(reports)
@@ -68,7 +70,9 @@ router.get("/getPending", getAuth, async (req, res) => {
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
         // Find all pending reports
-        const pendingReports = await Report.find({ currentStatus: "Pending", isActive: 1 }).sort({ createdAt: -1 })
+        const pendingReports = await Report.find({ currentStatus: "Pending", isActive: 1 })
+            .populate('reporter', 'name')
+            .sort({ createdAt: -1 })
 
         // Returning response to the client
         return res.status(200).json( pendingReports )
