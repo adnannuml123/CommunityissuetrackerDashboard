@@ -1,7 +1,4 @@
 import { Fragment, useEffect, useState } from 'react'
-import { IESCO, WASA, Municipality, Other } from '../../assets/CustomIcons'
-import Button from '../../theme/components/admin/Button'
-import { getLastStatus } from '../../utils/helper'
 import Modal from '../../theme/components/admin/modal/Modal'
 import AssignTeam from '../../theme/models/report/AssignTeam'
 import ForwardReport from '../../theme/models/report/ForwardReport'
@@ -9,59 +6,8 @@ import CompleteReport from '../../theme/models/report/CompleteReport'
 import axiosInstance from '../../utils/axiosInstance'
 import Alert from '../../theme/components/Alert'
 import DashLoader from '../../theme/components/admin/DashLoader'
-
-const NavItem = ({ index, text, handler, currentItem }) => {
-
-    return (
-        <li
-            className={ `text-lg md:text-xl whitespace-nowrap border-b-3 ${ index === currentItem ? 'text-primary-500 border-primary-500' : 'text-secondary-400 border-transparent' } hover:text-primary-500/70 pb-2 px-2 font-medium cursor-pointer duration-300` } 
-            onClick={ handler }
-        >
-            { text }
-        </li>
-    )
-}
-
-const ReportItem = ({ report, handler }) => {
-    
-    return (
-        <div className='w-full flex flex-col md:flex-row gap-3 items-center justify-between bg-linear-to-r from-transparent to-transparent hover:from-secondary-200 hover:to-secondary-300 p-5 rounded-2xl duration-300'>
-            <div className='flex flex-col 2xl:flex-row items-center justify-between gap-8'>
-                <span className='flex items-center justify-center h-[45px] w-[45px]'>
-                    { 
-                        report.category == "WASA" ? <WASA /> :
-                        report.category == "IESCO" ? <IESCO /> :
-                        report.category == "Municipality" ? <Municipality /> :
-                        report.category == "Other" && <Other />
-                    }
-                </span>
-                <div>
-                    <span className='text-white text-xs px-2 py-0.5 rounded-full bg-secondary-400'>{ report.subCategory }</span>
-                    <h4 className='text-lg text-primary-500 font-medium'>{ report.title }</h4>
-                    <p className='text-md text-secondary-400'>{ report.description }</p>
-                </div>
-            </div>
-            <h4 className='text-md text-primary-500 font-medium'>{ report.reporter.name }</h4>
-            <p className='text-sm text-secondary-400'>{ getLastStatus(report.status)?.description ? getLastStatus(report.status).description : "N/A" }</p>
-            <div className='flex items-center justify-end gap-5'>
-                <span 
-                    className={ `text-sm px-3 ${ getLastStatus(report.status).statusType === "Pending" ? 'bg-yellow-400/20 text-yellow-400' : getLastStatus(report.status).statusType === "Forwarded" ? 'bg-blue-600/15 text-blue-600' : getLastStatus(report.status).statusType === "In-Progress" ? 'bg-zinc-400/20 text-zinc-500' : getLastStatus(report.status).statusType === "Resolved" && 'bg-green-500/15 text-green-500' } rounded-full` }
-                >
-                    { getLastStatus(report.status).statusType }
-                </span>
-                <span className={ `text-sm px-3 ${ report.priority == "High" ? 'bg-red-600/20 text-red-600' : report.priority == "Medium" ? "bg-yellow-400/20 text-yellow-400" : report.priority == "Low" && "bg-green-500/20 text-green-500" } rounded-full` }>{ report.priority }</span>
-                <div className='self-end md:self-auto'>
-                    
-                    {
-                        getLastStatus(report.status).statusType == "Pending" ? <Button text={ "Forward" } id={ report._id } handler={ handler.getForwardModalHandler } /> :
-                        getLastStatus(report.status).statusType == "Forwarded" ? <Button text={ "Assign" } id={ report._id } handler={ handler.getAssignModalHandler } /> :
-                        getLastStatus(report.status).statusType == "In-Progress" && <Button text={ "Complete" } id={ report._id } handler={ handler.getCompleteModalHandler } />
-                    }
-                </div>
-            </div>
-        </div>
-    )
-}
+import NavItem from '../../theme/components/admin/NavItem'
+import ReportItem from '../../theme/components/admin/ReportItem'
 
 const Reports = () => {
 
