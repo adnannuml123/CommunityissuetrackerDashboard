@@ -2,6 +2,10 @@ const express = require('express')
 const getAuth = require('../middlewares/getAuth')
 const Report = require('../models/Report')
 const { body, validationResult } = require('express-validator')
+const sendMail = require('../services/mailSender')
+const forwardReport = require('../templates/forwardReport')
+const inProgressReport = require('../templates/inProgressReport')
+const completeReport = require('../templates/completeReport')
 const router = express.Router()
 
 // Get All Reports. Using "api/report/getAll". Login required
@@ -186,6 +190,23 @@ router.get("/getOne/:id", getAuth, async (req, res) => {
         return res.status(500).json("Internal Server Error")
     }
 })
+
+const sendMailToClient = async (template, subject, to) => {
+    // const template = storyForm( fullName, email, message )
+    const mail = {
+        to: to,
+        subject: subject,
+        message: template
+    }
+    
+    try {
+        const result = await sendMail(mail.to, mail.subject, mail.message)
+        return result
+    } catch (err) {
+        console.log(err)
+        return false
+    }
+}
 
 // Add Report. Using "api/report/add". Login required
 router.post("/add", 
@@ -383,6 +404,16 @@ router.put("/forward/:id", getAuth, async (req, res) => {
         // If report doesn't exists
         if (!report) return res.status(404).json("Report doesn't exists")
 
+        // Get the name and email of reporter
+        const reportUser = await Report.findById(id).select("reporter").populate("reporter", "name email")
+
+        // If user doesn't exists
+        if (!reportUser.reporter.name) return res.status(404).json("Reporter doesn't exists")
+
+        // Send mail to the reporter
+        const check = await sendMailToClient(forwardReport(reportUser.reporter.name, report.title), "CIS - Forwarding Report Notification", reportUser.reporter.email)
+        if (!check) return res.status(500).json("Internal Server Error - Cannot send email")
+
         // Returning response to the client
         return res.status(200).json("Report forwarded successfully")
 
@@ -415,6 +446,16 @@ router.put("/assignTeam/:id", getAuth, async (req, res) => {
         // If report doesn't exists
         if (!report) return res.status(404).json("Report doesn't exists")
 
+        // Get the name and email of reporter
+        const reportUser = await Report.findById(id).select("reporter").populate("reporter", "name email")
+
+        // If user doesn't exists
+        if (!reportUser.reporter.name) return res.status(404).json("Reporter doesn't exists")
+
+        // Send mail to the reporter
+        const check = await sendMailToClient(inProgressReport(reportUser.reporter.name, report.title), "CIS - Assign Team on Issue Notification", reportUser.reporter.email)
+        if (!check) return res.status(500).json("Internal Server Error - Cannot send email")
+
         // Returning response to the client
         return res.status(200).json("Team assigned successfully")
 
@@ -444,6 +485,16 @@ router.put("/complete/:id", getAuth, async (req, res) => {
 
         // If report doesn't exists
         if (!report) return res.status(404).json("Report doesn't exists")
+
+        // Get the name and email of reporter
+        const reportUser = await Report.findById(id).select("reporter").populate("reporter", "name email")
+
+        // If user doesn't exists
+        if (!reportUser.reporter.name) return res.status(404).json("Reporter doesn't exists")
+
+        // Send mail to the reporter
+        const check = await sendMailToClient(completeReport(reportUser.reporter.name, report.title), "CIS - Complete Report Notification", reportUser.reporter.email)
+        if (!check) return res.status(500).json("Internal Server Error - Cannot send email")
             
         // Returning response to the client
         return res.status(200).json("Issue resolved successfully")
