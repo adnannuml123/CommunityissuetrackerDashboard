@@ -286,7 +286,7 @@ router.put("/update/:id",
             if (req.user.role != 3) return res.status(401).json("Not authorized to access")
 
             // Destructuring the request
-            const { title, subCategory, description } = req.body
+            const { title, subCategory, priority, description } = req.body
             const { id } = req.params
 
             // Check if report exists and valid
@@ -300,6 +300,7 @@ router.put("/update/:id",
 
             if (title) updatedReport.title = title
             if (subCategory) updatedReport.subCategory = subCategory
+            if (priority) updatedReport.priority = priority
             if (description) updatedReport.description = description
             
             // Find report and update
