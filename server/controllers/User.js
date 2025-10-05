@@ -205,7 +205,7 @@ router.post("/login",
             })
 
             // Returning response to the client
-            return res.status(200).json(token)
+            return res.status(200).json({ role: user.role, token: token })
 
         } catch (err) {
             console.log(err)
