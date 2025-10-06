@@ -6,6 +6,8 @@ const sendMail = require('../services/mailSender')
 const forwardReport = require('../templates/forwardReport')
 const inProgressReport = require('../templates/inProgressReport')
 const completeReport = require('../templates/completeReport')
+const { default: mongoose } = require('mongoose')
+const assignReport = require('../templates/assignReport')
 const router = express.Router()
 
 // Get All Reports. Using "api/report/getAll". Login required
@@ -14,9 +16,14 @@ router.get("/getAll", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Match Criteria
+        const matchCriteria = { isActive: true }
+        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+
         // Get all reports
-        const reports = await Report.find({ isActive: 1 })
+        const reports = await Report.find(matchCriteria)
             .populate('reporter', 'name')
+            .populate('assignedTo', 'name')
             .sort({ createdAt: -1 })
 
         // Returning response to the client
@@ -34,8 +41,12 @@ router.get("/getPendingCount", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Match Criteria
+        const matchCriteria = { isActive: true, currentStatus: "Pending" }
+        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+
         // Get count of reports that are pending
-        const pendingReports = await Report.countDocuments({ currentStatus: "Pending" })
+        const pendingReports = await Report.countDocuments(matchCriteria)
 
         // Returning response to the client
         return res.status(200).json(pendingReports)
@@ -56,7 +67,7 @@ router.get("/getAllByUser", getAuth, async (req, res) => {
         const { id } = req.user
 
         // Find all reports by user
-        const reports = await Report.find({ reporter: id, isActive: 1 }).sort({ createdAt: -1 })
+        const reports = await Report.find({ reporter: id, isActive: true }).sort({ createdAt: -1 })
 
         // Returning response to the client
         return res.status(200).json( reports )
@@ -73,9 +84,14 @@ router.get("/getPending", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Match Criteria
+        const matchCriteria = { isActive: true, currentStatus: "Pending" }
+        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+
         // Find all pending reports
-        const pendingReports = await Report.find({ currentStatus: "Pending", isActive: 1 })
+        const pendingReports = await Report.find(matchCriteria)
             .populate('reporter', 'name')
+            .populate('assignedTo', 'name')
             .sort({ createdAt: -1 })
 
         // Returning response to the client
@@ -93,9 +109,17 @@ router.get("/getForwardedCount", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Match Criteria
+        const matchCriteria = { isActive: true, currentStatus: "Pending" }
+        const tMatchCriteria = { isActive: true }
+        if (req.user.role === 2) {
+            matchCriteria.assignedTo = req.user.id
+            tMatchCriteria.assignedTo = req.user.id
+        }
+
         // Find all forwarded reports count
-        const forwardedCount = await Report.countDocuments({ currentStatus: "Forwarded", isActive: 1 }).sort({ createdAt: -1 })
-        const totalReports = await Report.countDocuments({ isActive: 1 })
+        const forwardedCount = await Report.countDocuments(matchCriteria).sort({ createdAt: -1 })
+        const totalReports = await Report.countDocuments(tMatchCriteria)
 
         // Returning response to the client
         return res.status(200).json({ forwardedCount, totalReports })
@@ -112,9 +136,17 @@ router.get("/getInProgressCount", getAuth, async (req, res) => {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
 
+        // Match Criteria
+        const matchCriteria = { isActive: true, currentStatus: "In-Progress" }
+        const tMatchCriteria = { isActive: true }
+        if (req.user.role === 2) {
+            matchCriteria.assignedTo = req.user.id
+            tMatchCriteria.assignedTo = req.user.id
+        }
+
         // Find all in-progress reports count
-        const inProgressCount = await Report.countDocuments({ currentStatus: "In-Progress", isActive: 1 }).sort({ createdAt: -1 })
-        const totalReports = await Report.countDocuments({ isActive: 1 })
+        const inProgressCount = await Report.countDocuments(matchCriteria).sort({ createdAt: -1 })
+        const totalReports = await Report.countDocuments(tMatchCriteria)
 
         // Returning response to the client
         return res.status(200).json({ inProgressCount, totalReports })
@@ -134,11 +166,13 @@ router.get("/getPastFourteenDaysStatistics", getAuth, async (req, res) => {
         const fourteenDaysAgo = new Date()
         fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14)
 
+        // Match Criteria
+        const matchCriteria = { createdAt: { $gte: fourteenDaysAgo } }
+        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+
         const statistics = await Report.aggregate([
             {
-                $match: {
-                    createdAt: { $gte: fourteenDaysAgo }
-                }
+                $match: matchCriteria
             },
             {
                 $group: {
@@ -348,11 +382,15 @@ router.get("/getStatistics", getAuth, async (req, res) => {
     try {
         // Check if not an admin
         if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+            
+        // Match Criteria
+        const matchCriteria = { isActive: true }
+        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
 
         // Get all reports
         const statistics = await Report.aggregate([
             {
-                $match: { isActive: true }
+                $match: matchCriteria
             },
             {
                 $group: {
@@ -384,11 +422,51 @@ router.get("/getStatistics", getAuth, async (req, res) => {
     }
 })
 
+// Assign Admin. Using "api/report/assign/:id". Login required
+router.put("/assign/:id", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+
+        const { adminId } = req.body
+
+        const assignedReport = { assignedTo: new mongoose.Types.ObjectId(adminId) }
+
+        // Destructure id from the request 
+        const { id } = req.params
+        
+        // Find by id and assign an admin
+        const report = await Report.findByIdAndUpdate(id, { $set: assignedReport }, { $new: true })
+
+        // If report doesn't exists
+        if (!report) return res.status(404).json("Report doesn't exists")
+
+        // Get the name and email of reporter
+        const reportUser = await Report.findById(id).select("reporter").populate("reporter", "name email")
+        const reportAdmin = await Report.findById(id).select("assignedTo").populate("assignedTo", "name")
+
+        // If user doesn't exists
+        if (!reportUser.reporter.name) return res.status(404).json("Reporter doesn't exists")
+        if (!reportAdmin.assignedTo.name) return res.status(404).json("Admin doesn't exists")
+
+        // Send mail to the reporter
+        const check = await sendMailToClient(assignReport(reportUser.reporter.name, report.title, reportAdmin.assignedTo.name), "CIS - Assign Agent on Issue Notification", reportUser.reporter.email)
+        if (!check) return res.status(500).json("Internal Server Error - Cannot send email")
+
+        // Returning response to the client
+        return res.status(200).json("Agent assigned successfully")
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
 // Forward Report. Using "api/report/forward/:id". Login required
 router.put("/forward/:id", getAuth, async (req, res) => {
     try {
         // Check if not an admin
-        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+        if (req.user.role != 2) return res.status(401).json("Not authorized to access")
 
         // Setup forward status
         const newStatus = {
@@ -424,11 +502,11 @@ router.put("/forward/:id", getAuth, async (req, res) => {
     }
 })
 
-// Assign Team. Using "api/report/assignTeam/:id". Login required
-router.put("/assignTeam/:id", getAuth, async (req, res) => {
+// In-Progress. Using "api/report/inProgress/:id". Login required
+router.put("/inProgress/:id", getAuth, async (req, res) => {
     try {
         // Check if not an admin
-        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+        if (req.user.role != 2) return res.status(401).json("Not authorized to access")
 
         const { description } = req.body
 
@@ -470,7 +548,7 @@ router.put("/assignTeam/:id", getAuth, async (req, res) => {
 router.put("/complete/:id", getAuth, async (req, res) => {
     try {
         // Check if not an admin
-        if (req.user.role != 1 && req.user.role != 2) return res.status(401).json("Not authorized to access")
+        if (req.user.role != 2) return res.status(401).json("Not authorized to access")
 
         // Setup assign team in-progress status
         const newStatus = {

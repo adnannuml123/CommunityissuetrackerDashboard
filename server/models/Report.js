@@ -15,7 +15,8 @@ const ReportSchema = new Schema({
     currentStatus: { type: String, enum: [ "Pending", "Forwarded", "In-Progress", "Resolved" ], default: "Pending" },
     status: [ StatusSchema ],
     isActive: { type: Boolean, default: 1 },
-    reporter: { type: Schema.Types.ObjectId, ref: 'user', required: true }
+    reporter: { type: Schema.Types.ObjectId, ref: 'user', required: true },
+    assignedTo: { type: Schema.Types.ObjectId, ref: 'user' }
 }, { timestamps: true })
 
 const Report = mongoose.model('report', ReportSchema)
