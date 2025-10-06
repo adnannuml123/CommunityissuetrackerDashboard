@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
 import Modal from '../../theme/components/admin/modal/Modal'
-import AssignTeam from '../../theme/models/report/AssignTeam'
 import ForwardReport from '../../theme/models/report/ForwardReport'
 import CompleteReport from '../../theme/models/report/CompleteReport'
 import axiosInstance from '../../utils/axiosInstance'
@@ -8,6 +7,8 @@ import Alert from '../../theme/components/Alert'
 import DashLoader from '../../theme/components/admin/DashLoader'
 import NavItem from '../../theme/components/admin/NavItem'
 import ReportItem from '../../theme/components/admin/ReportItem'
+import InProgressReport from '../../theme/models/report/InProgressReport'
+import AssignReport from '../../theme/models/report/AssignReport'
 
 const Reports = () => {
 
@@ -34,14 +35,19 @@ const Reports = () => {
     const [ children, setChildren ] = useState(null)
     const [ response, setResponse ] = useState({})
     
+    const getAssignModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<AssignReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
+    }
+
     const getForwardModalHandler = (e) => {
         const { id } = e.target
         setChildren(<ForwardReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
 
-    const getAssignModalHandler = (e) => {
+    const getInProgressModalHandler = (e) => {
         const { id } = e.target
-        setChildren(<AssignTeam id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
+        setChildren(<InProgressReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
     }
     
     const getCompleteModalHandler = (e) => {
@@ -95,7 +101,7 @@ const Reports = () => {
                 <div className='w-full flex flex-col items-start justify-start gap-5 mt-5'>
                     {
                         displayReports.length > 0 ? displayReports.map(( report, index ) => (
-                            <ReportItem report={ report } handler={{ getForwardModalHandler, getAssignModalHandler, getCompleteModalHandler }} key={ index } />
+                            <ReportItem report={ report } handler={{ getAssignModalHandler, getForwardModalHandler, getInProgressModalHandler, getCompleteModalHandler }} key={ index } />
                         )) :
                         <p className='text-center text-secondary-400 mx-auto'>No Pending Reports Found</p>
                     }

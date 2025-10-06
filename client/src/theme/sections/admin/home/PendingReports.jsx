@@ -7,6 +7,7 @@ import DashLoader from '../../../components/admin/DashLoader'
 import Alert from '../../../components/Alert'
 import NavItem from '../../../components/admin/NavItem'
 import ReportItem from '../../../components/admin/ReportItem'
+import AssignReport from '../../../models/report/AssignReport'
 
 const PendingReports = () => {
 
@@ -55,6 +56,11 @@ const PendingReports = () => {
     
     const [ children, setChildren ] = useState(null)
     
+    const getAssignModalHandler = (e) => {
+        const { id } = e.target
+        setChildren(<AssignReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
+    }
+
     const getForwardModalHandler = (e) => {
         const { id } = e.target
         setChildren(<ForwardReport id={ id } setResponse={ setResponse } cancelHandler={ cancelHandler } />)
@@ -84,7 +90,7 @@ const PendingReports = () => {
                     {
                         displayReports.length > 0 ?
                         displayReports.map(( report, index ) => (
-                            <ReportItem report={ report } handler={{ getForwardModalHandler }} isPending={ true } key={ index } />
+                            <ReportItem report={ report } handler={{ getAssignModalHandler, getForwardModalHandler }} isPending={ true } key={ index } />
                         )) :
                         <p className='text-center text-secondary-400 mx-auto'>No Pending Reports Found</p>
                     }

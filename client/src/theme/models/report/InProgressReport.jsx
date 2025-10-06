@@ -5,7 +5,7 @@ import Button from '../../components/admin/Button'
 import axiosInstance from '../../../utils/axiosInstance'
 import Loader from '../../components/Loader'
 
-const AssignTeam = ({ setResponse, id, cancelHandler }) => {
+const InProgressReport = ({ setResponse, id, cancelHandler }) => {
 
     const initValues = { description: "" }
     const [ formValues, setFormValues ] = useState({ ...initValues })
@@ -67,7 +67,7 @@ const AssignTeam = ({ setResponse, id, cancelHandler }) => {
     return (
         <Fragment>
             { isLoading && <Loader message={ "Assigning team to your issue..." } /> }
-            <ModalHeader title={ "Assign Team" } />
+            <ModalHeader title={ "In-Progress Report" } />
             <div className='flex flex-col items-center justify-start h-full w-full px-7 py-5'>
                 <FormField label={ "Status Description" } name={ "description" } id={ "description" } fieldType={ "textarea" } value={ formValues.description } error={ formErrors.description } handler={ inputHandler } />
                 <div className='flex items-end justify-end mt-4 gap-3 self-end'>
@@ -79,4 +79,4 @@ const AssignTeam = ({ setResponse, id, cancelHandler }) => {
     )
 }
 
-export default AssignTeam
+export default InProgressReport
