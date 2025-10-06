@@ -18,7 +18,7 @@ router.get("/getAll", getAuth, async (req, res) => {
 
         // Match Criteria
         const matchCriteria = { isActive: true }
-        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+        if (req.user.role === 2) matchCriteria.assignedTo = new mongoose.Types.ObjectId(req.user.id)
 
         // Get all reports
         const reports = await Report.find(matchCriteria)
@@ -43,7 +43,7 @@ router.get("/getPendingCount", getAuth, async (req, res) => {
 
         // Match Criteria
         const matchCriteria = { isActive: true, currentStatus: "Pending" }
-        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+        if (req.user.role === 2) matchCriteria.assignedTo = new mongoose.Types.ObjectId(req.user.id)
 
         // Get count of reports that are pending
         const pendingReports = await Report.countDocuments(matchCriteria)
@@ -86,7 +86,7 @@ router.get("/getPending", getAuth, async (req, res) => {
 
         // Match Criteria
         const matchCriteria = { isActive: true, currentStatus: "Pending" }
-        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+        if (req.user.role === 2) matchCriteria.assignedTo = new mongoose.Types.ObjectId(req.user.id)
 
         // Find all pending reports
         const pendingReports = await Report.find(matchCriteria)
@@ -168,7 +168,7 @@ router.get("/getPastFourteenDaysStatistics", getAuth, async (req, res) => {
 
         // Match Criteria
         const matchCriteria = { createdAt: { $gte: fourteenDaysAgo } }
-        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+        if (req.user.role === 2) matchCriteria.assignedTo = new mongoose.Types.ObjectId(req.user.id)
 
         const statistics = await Report.aggregate([
             {
@@ -385,7 +385,7 @@ router.get("/getStatistics", getAuth, async (req, res) => {
             
         // Match Criteria
         const matchCriteria = { isActive: true }
-        if (req.user.role === 2) matchCriteria.assignedTo = req.user.id
+        if (req.user.role === 2) matchCriteria.assignedTo = new mongoose.Types.ObjectId(req.user.id)
 
         // Get all reports
         const statistics = await Report.aggregate([
