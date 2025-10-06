@@ -26,6 +26,24 @@ router.get("/getAll", getAuth, async (req, res) => {
     }
 })
 
+// Get All Admins. Using "api/auth/getAllAdmins". Login required
+router.get("/getAllAdmins", getAuth, async (req, res) => {
+    try {
+        // Check if not an admin
+        if (req.user.role != 1) return res.status(401).json("Not authorized to access")
+
+        // Get all admins
+        const admins = await User.find({ status: 1 }).select("-password").sort({ createdAt: - 1 })
+
+        // Returning response to the client
+        return res.status(200).json(admins)
+
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json("Internal Server Error")
+    }
+})
+
 // Get User Info. Using "api/auth/getInfo". Login required
 router.get("/getInfo", getAuth, async (req, res) => {
     try {
