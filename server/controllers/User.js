@@ -33,7 +33,7 @@ router.get("/getAllAdmins", getAuth, async (req, res) => {
         if (req.user.role != 1) return res.status(401).json("Not authorized to access")
 
         // Get all admins
-        const admins = await User.find({ status: 1 }).select("-password").sort({ createdAt: - 1 })
+        const admins = await User.find({ role: 2, status: 1 }).select("-password").sort({ createdAt: - 1 })
 
         // Returning response to the client
         return res.status(200).json(admins)
