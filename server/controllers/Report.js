@@ -67,7 +67,9 @@ router.get("/getAllByUser", getAuth, async (req, res) => {
         const { id } = req.user
 
         // Find all reports by user
-        const reports = await Report.find({ reporter: id, isActive: true }).sort({ createdAt: -1 })
+        const reports = await Report.find({ reporter: id, isActive: true })
+            .populate("assignedTo", "name")
+            .sort({ createdAt: -1 })
 
         // Returning response to the client
         return res.status(200).json( reports )
