@@ -33,10 +33,10 @@ const InProgressReport = ({ setResponse, id, cancelHandler }) => {
         return errors
     }
 
-    const assignTeam = async () => {
+    const inProgress = async () => {
         setIsLoading(true)
         try {
-            const resp = await axiosInstance.put(`/api/report/assignTeam/${ id }`, JSON.stringify(formValues))
+            const resp = await axiosInstance.put(`/api/report/inProgress/${ id }`, JSON.stringify(formValues))
             setResponse({ message: resp.data })
             cancelHandler()
         } catch (err) {
@@ -61,7 +61,7 @@ const InProgressReport = ({ setResponse, id, cancelHandler }) => {
     }
 
     useEffect(() => {
-        if (Object.keys(formErrors).length == 0 && isSubmit) assignTeam()
+        if (Object.keys(formErrors).length == 0 && isSubmit) inProgress()
     }, [ formErrors ])
 
     return (
