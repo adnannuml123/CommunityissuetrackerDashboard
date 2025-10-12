@@ -66,9 +66,9 @@ const Home = () => {
             {
                 isLoading ? <DashLoader /> :
                 <div className='w-full 2xl:w-[45%] flex flex-col items-start justify-start gap-8'>
-                    { inProgressStats?.totalReports && <ProgressSection title={ "Reports in progress" } count={ formatNumber(inProgressStats.inProgressCount) } progress={ countProgress(inProgressStats.inProgressCount, inProgressStats.totalReports) } /> }
+                    <ProgressSection title={ "Reports in progress" } count={ inProgressStats?.totalReports ? formatNumber(inProgressStats.inProgressCount) : 0 } progress={ inProgressStats?.totalReports ? countProgress(inProgressStats.inProgressCount, inProgressStats.totalReports) : 0 } />
                     <ReportStatistics />
-                    { forwardedStats?.totalReports && <ProgressSection title={ "Reports Forwarded" } count={ formatNumber(forwardedStats.forwardedCount) } progress={ countProgress(forwardedStats.forwardedCount, forwardedStats.totalReports) } /> }
+                    <ProgressSection title={ "Reports Forwarded" } count={ forwardedStats?.totalReports ? formatNumber(forwardedStats.forwardedCount) : 0 } progress={ forwardedStats?.totalReports ? countProgress(forwardedStats.forwardedCount, forwardedStats.totalReports) : 0 } />
                 </div>
             }
         </section>
